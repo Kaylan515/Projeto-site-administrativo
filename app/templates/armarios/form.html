@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ "Editar" if editando else "Novo" }} Armário — AAPM SENAI</title>
+    <title>{{ "Editar" if editando else "Novo" }} Nicho — Adega Vale Âmbar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/armarios/form.css">
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
-    <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261109-mouse">
-    <script src="/static/js/visual-effects.js?v=20261109-mouse" defer></script>
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
+    <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
+    <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
 <body class="admin-page">
     <div class="layout">
@@ -23,19 +23,19 @@
     <div class="auth-page-wrapper">
         <header class="site-header">
             <div class="nav-brand">
-                <strong>SENAI</strong>
+                <strong>Adega Vale Âmbar</strong>
                 <span class="divider">•</span>
-                <span>Gestão de Armários</span>
+                <span>Gestão de Nichos</span>
             </div>
-            <span class="brand-badge">AAPM • SENAI</span>
+            <span class="brand-badge">Gestão da adega</span>
         </header>
 
         <main class="auth-content-center">
             <div class="auth-box">
                 <div class="auth-titles">
                     <span class="auth-kicker">GESTÃO DE RECURSOS</span>
-                    <h1>{{ "Editar armário" if editando else "Novo armário" }}</h1>
-                    <p>Preencha os campos abaixo para {{ "atualizar os dados do armário" if editando else "registar um novo armário" }}.</p>
+                    <h1>{{ "Editar nicho" if editando else "Novo nicho" }}</h1>
+                    <p>Preencha os campos abaixo para {{ "atualizar os dados do nicho" if editando else "registar um novo nicho" }}.</p>
                 </div>
 
                 {% if erro %}
@@ -44,7 +44,7 @@
 
                 <form action="{{ '/armarios/' + editando.id|string + '/editar' if editando else '/armarios/novo' }}" method="post" class="auth-form">
                     <div class="input-field-group">
-                        <label for="numero">Número do armário</label>
+                        <label for="numero">Número do nicho</label>
                         <input type="text" id="numero" name="numero" placeholder="Ex: A01, B12, 42" value="{{ editando.numero if editando else (valores.numero if valores else '') }}" required autofocus autocomplete="off">
                     </div>
 
@@ -60,7 +60,7 @@
 
                     <div class="form-actions-row">
                         <button type="submit" class="btn-primary">
-                            {{ "Salvar alterações" if editando else "Cadastrar armário" }}
+                            {{ "Salvar alterações" if editando else "Cadastrar nicho" }}
                         </button>
                         <a href="/armarios" class="btn-secondary">Cancelar</a>
                     </div>
@@ -70,8 +70,8 @@
 
         <footer class="welcome-footer">
             <div class="footer-info">
-                <p><strong>Associação de Pais e Mestres</strong>• SENAI</p>
-                <p class="footer-sub">Plataforma interna de gestão acadêmica e operacional.</p>
+                <p><strong>Adega Vale Âmbar</strong></p>
+                <p class="footer-sub">Sistema interno de gestão da adega.</p>
             </div>
         </footer>
     </div>

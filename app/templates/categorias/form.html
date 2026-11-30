@@ -3,16 +3,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>{{ "Editar" if editando else "Nova" }} Categoria — AAPM SENAI</title>
+    <title>{{ "Editar" if editando else "Nova" }} Categoria — Adega Vale Âmbar</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/css/categorias/form.css">
     <script src="/static/js/categorias/form.js" defer></script>
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
-    <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261109-mouse">
-    <script src="/static/js/visual-effects.js?v=20261109-mouse" defer></script>
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
+    <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
+    <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
 
 <body class="admin-page">
@@ -36,7 +36,7 @@
             <div class="input-group">
                 <label for="input-nome">Nome da Categoria</label>
                 <input type="text" name="nome" id="input-nome" class="form-control"
-                    value="{{ editando.nome if editando else (valores.nome if valores else '') }}" required autofocus placeholder="Ex: Bebidas, Eletrónicos...">
+                    value="{{ editando.nome if editando else (valores.nome if valores else '') }}" required autofocus placeholder="Ex.: Sucos, águas ou acessórios">
             </div>
 
             <div class="form-actions">

@@ -17,6 +17,22 @@ document.addEventListener('DOMContentLoaded', () => {
     initPagamentoDinheiro();
     initPagamentoPix();
     document.querySelectorAll('.payment-amount').forEach(input => input.addEventListener('input', atualizarPagamentos));
+    document.querySelectorAll('[data-remove-payment]').forEach(button => {
+        button.addEventListener('click', () => {
+            const pix = button.dataset.removePayment === 'PIX';
+            const remover = () => {
+                document.getElementById(pix ? 'payment-pix' : 'payment-dinheiro').value = '';
+                if (pix) document.getElementById('input-pix-recebido').value = 'false';
+                else cashPayment = null;
+                atualizarPagamentos();
+            };
+            if (pix) {
+                window.showAppConfirm('Remover o PIX desta venda? Isso não estorna um valor já recebido no banco.', remover);
+            } else {
+                remover();
+            }
+        });
+    });
     atualizarPagamentos();
 });
 
@@ -68,8 +84,111 @@ function selecionarPagamento(botaoElement) {
     if (!carrinho.length) return;
     if (botaoElement.dataset.value === 'Dinheiro') { abrirPagamentoDinheiro(); return; }
     if (botaoElement.dataset.value === 'PIX') { abrirPagamentoPix(); return; }
-    const field = [...document.querySelectorAll('.payment-amount')].find(input => input.dataset.method === botaoElement.dataset.value);
-    field?.focus();
+    return abrirCartoesTeste(botaoElement);
+}
+
+async function abrirCartoesTeste(botao) {
+    const metodo = botao.dataset.value;
+    const tipo = metodo === 'Cartão de Débito' ? 'debito' : 'credito';
+    const clienteId = clienteAtual.id;
+    const dialog = document.getElementById('card-test-dialog');
+    const form = document.getElementById('card-test-form');
+    const status = document.getElementById('card-test-status');
+    const lista = document.getElementById('card-test-profile');
+    const valor = document.getElementById('card-test-amount');
+    const salvar = document.getElementById('card-test-save');
+    const pagar = document.getElementById('card-test-pay');
+    const campoManual = document.getElementById('payment-' + tipo);
+    const url = '/pdv/cartoes-teste/' + clienteId;
+    const sessao = new AbortController();
+    const { valores, pago } = lerPagamentos();
+    let cartoes = [];
+    let ocupado = false;
+
+    function atualizarBotoes() {
+        const cartao = cartoes.find(item => item.perfil === lista.value);
+        salvar.disabled = ocupado || !cartao || cartao.salvo;
+        pagar.disabled = ocupado || !cartao?.salvo;
+    }
+
+    async function consultar(caminho, dados) {
+        const opcoes = { signal: sessao.signal };
+        if (dados) {
+            opcoes.method = 'POST';
+            opcoes.headers = { 'Content-Type': 'application/json' };
+            opcoes.body = JSON.stringify(dados);
+        }
+        const resposta = await fetch(url + caminho, opcoes);
+        if (!resposta.ok) throw new Error('Falha na operação');
+        return resposta.json();
+    }
+
+    async function executar(acao) {
+        ocupado = true;
+        atualizarBotoes();
+        try {
+            await acao();
+        } catch {
+            if (!sessao.signal.aborted) status.textContent = 'Não foi possível concluir. Tente novamente.';
+        } finally {
+            if (!sessao.signal.aborted) {
+                ocupado = false;
+                atualizarBotoes();
+            }
+        }
+    }
+
+    function renderizarCartoes(selecionado) {
+        lista.replaceChildren(...cartoes.map(cartao =>
+            new Option(cartao.rotulo + (cartao.salvo ? ' (salvo)' : ''), cartao.perfil)
+        ));
+        if (selecionado) lista.value = selecionado;
+    }
+
+    document.getElementById('card-test-title').textContent = metodo + ' · Ambiente de teste';
+    status.textContent = clienteId ? 'Carregando cartões…' : 'Selecione um cliente no PDV para cadastrar um cartão de teste.';
+    form.hidden = !clienteId;
+    lista.replaceChildren();
+    valor.value = (Math.max(0, totalVendaCentavos() - pago + valores[metodo]) / 100).toFixed(2).replace('.', ',');
+    lista.onchange = atualizarBotoes;
+    salvar.onclick = () => executar(async () => {
+        const perfil = lista.value;
+        await consultar('', { perfil });
+        cartoes.find(cartao => cartao.perfil === perfil).salvo = true;
+        renderizarCartoes(perfil);
+        status.textContent = 'Cartão de teste salvo para este cliente.';
+    });
+    form.onsubmit = evento => {
+        evento.preventDefault();
+        if (pagar.disabled) return;
+        const centavos = valorEmCentavos(valor.value);
+        if (!centavos) {
+            status.textContent = 'Informe um valor válido para simular o pagamento.';
+            valor.focus();
+            return;
+        }
+        return executar(async () => {
+            const resultado = await consultar('/simular', { perfil: lista.value, centavos });
+            status.textContent = resultado.aprovado
+                ? 'Simulação aprovada no valor de ' + moedaBRL(resultado.centavos) + '.'
+                : 'Pagamento recusado na simulação.';
+        });
+    };
+    dialog.onclose = () => {
+        sessao.abort();
+        if (dialog.returnValue === 'manual') campoManual.focus();
+    };
+    dialog.returnValue = '';
+    atualizarBotoes();
+    dialog.showModal();
+    if (clienteId) {
+        await executar(async () => {
+            const perfis = await consultar('');
+            cartoes = perfis.filter(cartao => cartao.perfil.split('_')[0] === tipo);
+            renderizarCartoes(cartoes.find(cartao => cartao.salvo)?.perfil);
+            status.textContent = 'Escolha um cartão salvo ou adicione um novo cartão de teste.';
+        });
+    }
 }
 
 // ── 3. BUSCA / FILTRO DE PRODUTOS ─────────────────────────────
@@ -231,6 +350,7 @@ function finalizarVenda() {
     }
 
     if (!atualizarPagamentos()) return;
+    if (!document.getElementById('form-venda').reportValidity()) return;
     const dinheiro = lerPagamentos().valores.Dinheiro;
     if (dinheiro > 0 && (!cashPayment || cashPayment.portion !== dinheiro)) { abrirPagamentoDinheiro(); return; }
     const resumo = dinheiro > 0 ? `\nDinheiro: ${moedaBRL(dinheiro)}\nRecebido: ${moedaBRL(cashPayment.received)}\nTroco: ${moedaBRL(cashPayment.received - dinheiro)}` : '';
@@ -277,7 +397,7 @@ function atualizarTroco() {
     cashTotal = Math.max(0, totalVendaCentavos() - outros);
     const invalid = !pagamentos.valido || cashTotal <= 0 || (!exact && !withChange) || change === null || (withChange && change <= 0) || !Number.isSafeInteger(cashTotal + change);
     const error = document.getElementById('cash-error');
-    error.hidden = !invalid || (!withChange && !exact) || (withChange && input.value.trim() === '');
+    error.hidden = cashTotal > 0 && (!invalid || (!withChange && !exact) || (withChange && input.value.trim() === ''));
     error.textContent = cashTotal <= 0 ? 'Não há saldo restante para pagar em dinheiro.' : 'Informe um valor de troco válido e maior que zero, ou selecione que não haverá troco.';
     document.getElementById('cash-confirm').disabled = invalid;
     return invalid ? null : cashTotal + change;
@@ -342,12 +462,24 @@ function atualizarPagamentos() {
     const summary = document.getElementById('cash-payment-summary');
     summary.hidden = !valores.Dinheiro;
     summary.textContent = cashPayment && valores.Dinheiro ? `Dinheiro: ${moedaBRL(valores.Dinheiro)} | Recebido: ${moedaBRL(cashPayment.received)} | Troco: ${moedaBRL(cashPayment.received - valores.Dinheiro)}` : '';
+    const pixSummary = document.getElementById('pix-payment-summary');
+    pixSummary.hidden = !valores.PIX;
+    pixSummary.textContent = valores.PIX ? 'PIX: ' + moedaBRL(valores.PIX) : '';
+    document.querySelectorAll('[data-remove-payment]').forEach(button => {
+        button.parentElement.hidden = !valores[button.dataset.removePayment];
+    });
     const message = document.getElementById('payment-message');
-    message.textContent = !pixConfirmado ? 'Confira o recebimento do PIX no banco antes de finalizar.' : !valido ? 'Informe valores monetários válidos.' : fechado ? 'Pagamento completo. Você pode finalizar.' : restante < 0 ? 'A soma excede o total. Ajuste os valores; o troco é informado na etapa de dinheiro.' : 'Informe os valores até quitar o saldo restante.';
+    message.textContent = !carrinho.length ? 'Adicione produtos ao carrinho para escolher o pagamento.' : !pixConfirmado ? 'Confira o recebimento do PIX no banco antes de finalizar.' : !valido ? 'Informe valores monetários válidos.' : fechado ? 'Pagamento completo. Você pode finalizar.' : restante < 0 ? 'A soma excede o total. Ajuste os valores; o troco é informado na etapa de dinheiro.' : 'Informe os valores até quitar o saldo restante.';
     message.classList.toggle('is-complete', fechado);
     document.getElementById('btn-finalizar').disabled = !fechado;
     document.getElementById('input-pagamentos').value = JSON.stringify(valores);
+    document.querySelectorAll('[data-card-method]').forEach(fieldset => {
+        const ativo = valores[fieldset.dataset.cardMethod] > 0;
+        fieldset.hidden = !ativo;
+        fieldset.disabled = !ativo;
+    });
     document.querySelectorAll('.pagamento-btn').forEach(button => {
+        button.disabled = carrinho.length === 0;
         button.classList.toggle('selected', valores[button.dataset.value] > 0);
         button.setAttribute('aria-pressed', String(valores[button.dataset.value] > 0));
     });
@@ -394,9 +526,15 @@ async function gerarCodigoPix() {
         const response = await fetch('/pdv/pix/qr', {
             method: 'POST', body: new URLSearchParams({ valor_centavos: String(amount) }), signal: controller.signal
         });
-        if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('QR indisponivel');
+        if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('QR indisponivel');
         const data = await response.json();
         if (controller.signal.aborted || !document.getElementById('pix-dialog').open) return;
+        if (response.status === 400 && data.detail === 'A chave PIX ainda nao foi configurada.') {
+            error.textContent = 'A chave PIX do recebedor ainda não foi configurada no servidor.';
+            error.hidden = false;
+            return;
+        }
+        if (!response.ok) throw new Error('QR indisponivel');
         pixGerado = data.valor_centavos;
         document.getElementById('pix-total').textContent = moedaBRL(pixGerado);
         document.getElementById('pix-qr-image').src = data.qr_code;
@@ -414,14 +552,7 @@ async function gerarCodigoPix() {
 function initPagamentoPix() {
     const dialog = document.getElementById('pix-dialog');
     ['pix-close', 'pix-cancel'].forEach(id => document.getElementById(id).addEventListener('click', () => dialog.close()));
-    dialog.addEventListener('close', () => {
-        if (dialog.returnValue !== 'registrado') {
-            document.getElementById('payment-pix').value = '';
-            document.getElementById('input-pix-recebido').value = 'false';
-            atualizarPagamentos();
-        }
-        invalidarPix();
-    });
+    dialog.addEventListener('close', invalidarPix);
     document.getElementById('pix-amount').addEventListener('input', invalidarPix);
     document.getElementById('pix-generate').addEventListener('click', gerarCodigoPix);
     document.getElementById('pix-received').addEventListener('change', event => {

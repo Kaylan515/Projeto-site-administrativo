@@ -1,6 +1,6 @@
 /**
  * ==========================================================================
- * DESIGN SYSTEM GLOBAL SCRIPT — AAPM SENAI (UI INTERACTION)
+ * DESIGN SYSTEM GLOBAL SCRIPT — Adega Vale Âmbar (UI INTERACTION)
  * ==========================================================================
  */
 
@@ -11,7 +11,7 @@
 
         const shell = document.createElement('div');
         shell.className = 'app-shell';
-        shell.innerHTML = '<header class="app-shell-header"><a class="app-shell-brand" href="/">AAPM <span>•</span> SENAI</a><nav class="app-shell-nav" aria-label="Navegação principal"><a href="/dashboard">Dashboard</a><a href="/produtos">Produtos</a><a href="/armarios">Armários</a><a href="/pdv">PDV</a></nav></header><main class="app-content"></main><footer class="app-shell-footer"><span><strong>AAPM SENAI</strong> · Gestão acadêmica e operacional</span><a href="/">Ir ao dashboard</a></footer>';
+        shell.innerHTML = '<header class="app-shell-header"><a class="app-shell-brand" href="/">Adega Vale Âmbar</a><nav class="app-shell-nav" aria-label="Navegação principal"><a href="/dashboard">Painel</a><a href="/produtos">Produtos</a><a href="/armarios">Nichos</a><a href="/pdv">PDV</a></nav></header><main class="app-content"></main><footer class="app-shell-footer"><span><strong>Adega Vale Âmbar</strong> · Gestão da adega</span><a href="/">Ir ao painel</a></footer>';
 
         const content = shell.querySelector('.app-content');
         [...body.childNodes].forEach((node) => {
@@ -39,7 +39,7 @@
         const nav = document.createElement('nav');
         nav.className = 'aapm-global-nav';
         nav.setAttribute('aria-label', 'Navegação principal');
-        nav.innerHTML = '<div class="nav-brand-row"><span class="brand">AAPM · SENAI</span><button class="aapm-nav-toggle" type="button" aria-expanded="true" aria-label="Fechar menu"><span aria-hidden="true">×</span></button></div><a href="/dashboard">Dashboard</a><a href="/produtos">Produtos</a><a href="/categorias">Categorias</a><a href="/movimentacoes">Movimentações</a><a href="/armarios">Armários</a><a href="/clientes">Clientes</a><a href="/pdv">Ponto de venda</a><a href="/usuarios">Usuários</a><a href="/auth/logout">Sair</a>';
+        nav.innerHTML = '<div class="nav-brand-row"><span class="brand">Vale Âmbar</span><button class="aapm-nav-toggle" type="button" aria-expanded="true" aria-label="Fechar menu"><span aria-hidden="true">×</span></button></div><a href="/dashboard">Painel</a><a href="/produtos">Produtos</a><a href="/categorias">Categorias</a><a href="/movimentacoes">Movimentações</a><a href="/armarios">Nichos</a><a href="/clientes">Clientes</a><a href="/pdv">Ponto de venda</a><a href="/usuarios">Usuários</a><a href="/auth/logout">Sair</a>';
         nav.querySelectorAll('a').forEach((link) => {
             const matches = [...nav.querySelectorAll('a')].filter((item) => item.pathname === path || (item.pathname !== '/' && path.startsWith(item.pathname + '/')));
             const active = matches.sort((a, b) => b.pathname.length - a.pathname.length)[0];
@@ -371,7 +371,7 @@
         backdrop.innerHTML = `
             <section class="app-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="app-confirm-title" aria-describedby="app-confirm-message">
                 <div class="app-confirm-header">
-                    <span class="app-confirm-badge">AAPM SENAI</span>
+                    <span class="app-confirm-badge">Adega Vale Âmbar</span>
                     <button type="button" class="app-confirm-close" aria-label="Fechar">×</button>
                 </div>
                 <h2 id="app-confirm-title">Confirmar ação</h2>
@@ -445,7 +445,7 @@
 
     function formatConfirmMessage(action) {
         const frase = action.trim();
-        return `Confirma ${frase.toLowerCase()} no sistema AAPM SENAI?`;
+        return `Confirma ${frase.toLowerCase()} no sistema Adega Vale Âmbar?`;
     }
 
     window.showAppConfirm = showAppConfirm;

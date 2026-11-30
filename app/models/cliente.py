@@ -2,7 +2,7 @@
 # models/cliente.py — Tabela de clientes da AAPM
 # ============================================================
 
-from sqlalchemy import Column, Integer, String, Boolean, DateTime
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
@@ -30,3 +30,10 @@ class Cliente(Base):
 
     def __repr__(self):
         return f"<Cliente id={self.id} nome={self.nome} associado={self.is_associado}>"
+
+
+class CartaoTeste(Base):
+    __tablename__ = "cartoes_teste"
+
+    cliente_id = Column(Integer, ForeignKey("clientes.id", ondelete="CASCADE"), primary_key=True)
+    perfil = Column(String(20), primary_key=True)

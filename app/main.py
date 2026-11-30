@@ -9,14 +9,14 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.controllers import auth_controller
-from app.auth import get_usuario_logado, get_usuario_opcional  # ← troca aqui
+from app.auth import get_equipe, get_usuario_logado, get_usuario_opcional
 from app.controllers import usuario_controller  # ← adicionar
 from app.controllers import produto_controller  # ← adicionar
 from app.controllers import categoria_controller
 from app.controllers import movimentacao_controller
 from app.controllers import armario_controller  # ← adicionar
 
-from app.controllers import cliente_controller, pdv_controller
+from app.controllers import cliente_controller, pdv_controller, pendencia_controller
 from app.database import get_db
 from app.models.produto import Produto
 from app.models.categoria import Categoria
@@ -26,7 +26,7 @@ from app.models.cliente import Cliente
 from app.models.venda import Venda
 from sqlalchemy.orm import Session, joinedload
 
-app = FastAPI(title="Sistema de Estoque")
+app = FastAPI(title="Adega Vale Âmbar")
 
 #Configura o FastAPI para servir arquivos estáticos (CSS, JS, imagens)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
@@ -56,7 +56,7 @@ def _dados_dashboard(db: Session) -> dict:
     total_categorias = db.query(Categoria).filter(Categoria.ativo == True).count()
     estoque_baixo = (
         db.query(Produto)
-        .filter(Produto.ativo == True, Produto.estoque_atual <= 5)
+        .filter(Produto.ativo == True, Produto.estoque_atual > 0, Produto.estoque_atual <= 5)
         .order_by(Produto.estoque_atual, Produto.nome)
         .all()
     )
@@ -69,7 +69,7 @@ def _dados_dashboard(db: Session) -> dict:
     )
     itens_grafico = (
         db.query(Produto)
-        .filter(Produto.ativo == True)
+        .filter(Produto.ativo == True, Produto.estoque_atual > 0)
         .order_by(Produto.estoque_atual.desc(), Produto.nome)
         .limit(5)
         .all()
@@ -80,12 +80,13 @@ def _dados_dashboard(db: Session) -> dict:
     grafico_estoque = []
     partes_pizza = []
     for indice, item in enumerate(itens_grafico):
-        percentual = round(item.estoque_atual / total_itens_grafico * 100, 2) if total_itens_grafico else 0
-        inicio = acumulado
-        acumulado += percentual
+        percentual = round(item.estoque_atual / total_itens_grafico * 100, 2)
+        inicio = acumulado / total_itens_grafico
+        acumulado += item.estoque_atual
+        fim = acumulado / total_itens_grafico
         cor = cores_grafico[indice]
         grafico_estoque.append({"nome": item.nome, "quantidade": item.estoque_atual, "percentual": percentual, "cor": cor})
-        partes_pizza.append(f"{cor} {inicio}% {acumulado}%")
+        partes_pizza.append(f"{cor} {inicio:.2%} {fim:.2%}")
     grafico_pizza = ", ".join(partes_pizza) or "#443633 0 100%"
     total_armarios = db.query(Armario).filter(Armario.ativo == True).count()
     total_clientes = db.query(Cliente).filter(Cliente.ativo == True).count()
@@ -119,13 +120,14 @@ def _dados_dashboard(db: Session) -> dict:
 # Inclui os routers dos controladores
 app.include_router(auth_controller.router)
 app.include_router(cliente_controller.router)
-app.include_router(pdv_controller.router)
+app.include_router(pdv_controller.router, dependencies=[Depends(get_equipe)])
+app.include_router(pendencia_controller.router)
 # Inclui o router do controlador de usuários (admin)
 app.include_router(usuario_controller.router)  # ← adicionar
-app.include_router(produto_controller.router)  # ← adicionar
+app.include_router(produto_controller.router, dependencies=[Depends(get_equipe)])
 app.include_router(categoria_controller.router)
-app.include_router(movimentacao_controller.router)
-app.include_router(armario_controller.router)   # ← adicionar
+app.include_router(movimentacao_controller.router, dependencies=[Depends(get_equipe)])
+app.include_router(armario_controller.router, dependencies=[Depends(get_equipe)])
 
 
 #Rodar o código: python -m uvicorn app.main:app --reload
@@ -150,6 +152,9 @@ def dashboard(
             "welcome.html",
             {"request": request}
         )
+
+    if usuario.get("role") == "cliente":
+        return RedirectResponse("/minha-conta", status_code=303)
 
     # Logado — exibe o dashboard com os dados do usuário
     return templates.TemplateResponse(

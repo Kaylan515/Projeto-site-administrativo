@@ -634,6 +634,9 @@ body {
 .split-payments > p { color: var(--text-muted); font-size: 12px; margin-bottom: 12px; line-height: 1.6; }
 .split-payments > label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 130px); align-items: center; gap: 12px; margin: 10px 0; font-size: 13px; color: var(--text-dim); }
 .split-payments .payment-amount { width: 100%; text-align: right; }
+.card-details { min-width: 0; margin: 12px 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; }
+.card-details label { display: block; margin: 8px 0; font-size: 13px; color: var(--text-dim); }
+.card-details input { display: block; width: 100%; margin-top: 4px; }
 .payment-balance { border-top: 1px solid var(--border-color); margin-top: 16px; padding-top: 12px; }
 .payment-balance > div { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
 .payment-balance strong { color: #f0ae54; }

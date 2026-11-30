@@ -3,16 +3,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>{{ "Editar" if editando else "Novo" }} Cliente — AAPM SENAI</title>
+    <title>{{ "Editar" if editando else "Novo" }} Cliente — Adega Vale Âmbar</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/css/clientes/form.css">
     <script src="/static/js/clientes/form.js" defer></script>
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
-    <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261109-mouse">
-    <script src="/static/js/visual-effects.js?v=20261109-mouse" defer></script>
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
+    <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
+    <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
 
 <body class="admin-page">
@@ -30,7 +30,7 @@
         {% endif %}
 
         {% if request.query_params.get('erro') == 'matricula' %}
-        <div class="alerta">Esta matrícula já está em uso.</div>
+        <div class="alerta">Esta código do cliente já está em uso.</div>
         {% endif %}
 
         <form action="{{ '/clientes/' + editando.id|string + '/editar' if editando else '/clientes/novo' }}" method="post" class="cliente-form">
@@ -42,7 +42,7 @@
             </div>
 
             <div class="input-group">
-                <label for="input-matricula">Matrícula SENAI (opcional)</label>
+                <label for="input-matricula">Código do cliente (opcional)</label>
                 <input type="text" name="matricula" id="input-matricula" class="form-control" placeholder="Ex: 2024001"
                     value="{{ editando.matricula if editando else (valores.matricula if valores else '') }}">
             </div>
@@ -56,7 +56,7 @@
             <div class="checkbox-group">
                 <label class="checkbox-label">
                     <input type="checkbox" name="is_associado" value="true" {{ 'checked' if (editando and editando.is_associado) or (valores and valores.is_associado) }}>
-                    <span>É associado AAPM (recebe 10% de desconto)</span>
+                    <span>Participa do clube da adega (recebe 10% de desconto)</span>
                 </label>
             </div>
 

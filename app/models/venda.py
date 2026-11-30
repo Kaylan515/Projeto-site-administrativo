@@ -43,6 +43,8 @@ class Venda(Base):
 
     # Historical payment allocation in integer cents; older sales remain unknown.
     pagamentos = Column(JSON, nullable=True)
+    finais_cartoes = Column(JSON, nullable=True)
+    dados_cartoes = Column(JSON, nullable=True)
 
     # Observação opcional do operador
     observacao = Column(String(255), nullable=True)
@@ -96,5 +98,3 @@ class ItemVenda(Base):
     # Relacionamentos
     venda   = relationship("Venda", back_populates="itens")
     produto = relationship("Produto", backref="itens_venda")
-
-    

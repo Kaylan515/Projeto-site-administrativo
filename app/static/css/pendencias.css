@@ -1,0 +1,63 @@
+.conta-pendencias {
+    width: 100%;
+    max-width: 1080px;
+    margin-inline: auto;
+    padding: clamp(16px, 4vw, 48px);
+    display: grid;
+    gap: 20px;
+    align-content: start;
+}
+
+.pendencias-header, .pendencia-linha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.conta-pendencias :is(h1, h2, h3, p) { margin: 0; }
+.conta-pendencias h1 { font-size: clamp(2.6rem, 6vw, 4rem); }
+.conta-pendencias h2 { font-size: 1.25rem; }
+.conta-pendencias h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.conta-pendencias p { color: var(--text-muted); overflow-wrap: anywhere; }
+.conta-pendencias a { color: var(--primary-color); }
+.conta-pendencias .pendencia-link-cadastro { justify-self: start; text-decoration: none; }
+.conta-pendencias .pendencia-link-cadastro:hover { color: var(--primary-hover); }
+
+.pendencia-painel {
+    display: grid;
+    gap: 14px;
+    padding: clamp(14px, 3vw, 24px);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--card-bg);
+}
+
+.pendencia-total { font-size: clamp(1.6rem, 5vw, 2.2rem); color: var(--primary-color); }
+.pendencia-linha { padding-block: 14px 0; border-top: 1px solid var(--border-color); }
+.pendencia-linha > div:first-child { flex: 1 1 220px; }
+.pendencia-acoes { flex: 0 1 auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.pendencia-cadastro { display: grid; grid-template-columns: 1fr 1fr minmax(110px, .5fr) auto; gap: 12px; align-items: end; }
+.pendencia-cadastro label, .pendencia-pix { display: grid; gap: 8px; }
+.pendencia-pix { flex-basis: 100%; justify-items: start; }
+.pendencia-pix img { max-width: 100%; height: auto; }
+.pendencia-pix textarea { width: min(100%, 480px); }
+
+.conta-pendencias :is(input, select, textarea, .pendencia-botao) {
+    color: var(--text-main);
+    background: var(--surface-2);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font: inherit;
+    padding: 9px 12px;
+}
+
+.pendencia-cadastro :is(input, select) { min-width: 0; width: 100%; }
+.conta-pendencias .pendencia-botao { cursor: pointer; text-decoration: none; }
+.conta-pendencias .pendencia-botao.primario { background: var(--primary-color); color: #26141c; font-weight: 700; }
+.conta-pendencias :focus-visible { outline: 2px solid var(--primary-color); outline-offset: 3px; }
+
+@media (max-width: 850px) {
+    .pendencia-cadastro { grid-template-columns: 1fr; }
+}

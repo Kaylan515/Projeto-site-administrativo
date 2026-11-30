@@ -10,10 +10,13 @@
 
 import json
 import math
+import re
 from datetime import datetime, time, timedelta
 from fastapi import APIRouter, Depends, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy import String, func, or_
 
@@ -21,13 +24,66 @@ from app.services.pix import gerar_pix
 from app.database import get_db
 from app.models.venda import Venda, ItemVenda
 from app.models.produto import Produto
-from app.models.cliente import Cliente
+from app.models.cliente import CartaoTeste, Cliente
 from app.auth import get_usuario_logado
 
 router = APIRouter(prefix="/pdv", tags=["PDV"])
 templates = Jinja2Templates(directory="app/templates")
 
 DESCONTO_ASSOCIADO = 10.0  # percentual fixo
+
+PERFIS_CARTAO_TESTE = {
+    "debito": {"rotulo": "Débito de teste •••• 0001", "aprovado": True},
+    "debito_recusado": {"rotulo": "Débito de teste •••• 0002", "aprovado": False},
+    "credito": {"rotulo": "Crédito de teste •••• 0003", "aprovado": True},
+    "credito_recusado": {"rotulo": "Crédito de teste •••• 0004", "aprovado": False},
+}
+
+
+class CadastroCartaoTeste(BaseModel):
+    perfil: str
+
+
+class PagamentoCartaoTeste(CadastroCartaoTeste):
+    centavos: int = Field(strict=True, gt=0, le=9007199254740991)
+
+
+def verificar_cliente_cartao(db: Session, cliente_id: int):
+    if not db.query(Cliente.id).filter_by(id=cliente_id, ativo=True).first():
+        raise HTTPException(status_code=404, detail="Selecione um cliente ativo.")
+
+
+@router.get("/cartoes-teste/{cliente_id}")
+def listar_cartoes_teste(cliente_id: int, db: Session = Depends(get_db), usuario=Depends(get_usuario_logado)):
+    verificar_cliente_cartao(db, cliente_id)
+    salvos = {cartao.perfil for cartao in db.query(CartaoTeste).filter_by(cliente_id=cliente_id)}
+    return [
+        {"perfil": perfil, "rotulo": dados["rotulo"], "salvo": perfil in salvos}
+        for perfil, dados in PERFIS_CARTAO_TESTE.items()
+    ]
+
+
+@router.post("/cartoes-teste/{cliente_id}")
+def salvar_cartao_teste(cliente_id: int, dados: CadastroCartaoTeste, db: Session = Depends(get_db), usuario=Depends(get_usuario_logado)):
+    verificar_cliente_cartao(db, cliente_id)
+    if dados.perfil not in PERFIS_CARTAO_TESTE:
+        raise HTTPException(status_code=400, detail="Selecione um cartão de teste.")
+    db.add(CartaoTeste(cliente_id=cliente_id, perfil=dados.perfil))
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if not db.get(CartaoTeste, (cliente_id, dados.perfil)):
+            raise
+    return {"perfil": dados.perfil}
+
+
+@router.post("/cartoes-teste/{cliente_id}/simular")
+def simular_cartao(cliente_id: int, dados: PagamentoCartaoTeste, db: Session = Depends(get_db), usuario=Depends(get_usuario_logado)):
+    verificar_cliente_cartao(db, cliente_id)
+    if dados.perfil not in PERFIS_CARTAO_TESTE or not db.get(CartaoTeste, (cliente_id, dados.perfil)):
+        raise HTTPException(status_code=404, detail="Selecione um cartão de teste salvo para este cliente.")
+    return {"aprovado": PERFIS_CARTAO_TESTE[dados.perfil]["aprovado"], "centavos": dados.centavos}
 
 
 @router.get("/")
@@ -81,6 +137,14 @@ def finalizar_venda(
     cliente_id: int    = Form(0),    # 0 = sem cliente identificado
     observacao: str    = Form(""),
     pagamentos_json: str = Form(""),
+    final_debito: str = Form(""),
+    final_credito: str = Form(""),
+    bandeira_debito: str = Form(""),
+    bandeira_credito: str = Form(""),
+    titular_debito: str = Form(""),
+    titular_credito: str = Form(""),
+    validade_debito: str = Form(""),
+    validade_credito: str = Form(""),
     pix_recebido: bool = Form(False),
     db: Session        = Depends(get_db),
     usuario            = Depends(get_usuario_logado)
@@ -180,6 +244,31 @@ def finalizar_venda(
     except (ValueError, TypeError):
         return RedirectResponse(url="/pdv?erro=pagamento", status_code=302)
 
+    finais_cartoes = {}
+    dados_cartoes = {}
+    for forma, final, bandeira, titular, validade in (
+        ("Cartão de Débito", final_debito, bandeira_debito, titular_debito, validade_debito),
+        ("Cartão de Crédito", final_credito, bandeira_credito, titular_credito, validade_credito),
+    ):
+        if pagamentos.get(forma, 0) <= 0:
+            continue
+        if final:
+            if not re.fullmatch(r"[0-9]{4}", final):
+                return RedirectResponse(url="/pdv?erro=final_cartao", status_code=302)
+            finais_cartoes[forma] = final
+        bandeira, titular, validade = bandeira.strip(), titular.strip(), validade.strip()
+        if len(bandeira) > 30 or len(titular) > 100 or (
+            validade and not re.fullmatch(r"(0[1-9]|1[0-2])/[0-9]{2}", validade)
+        ):
+            return RedirectResponse(url="/pdv?erro=dados_cartao", status_code=302)
+        dados = {
+            campo: valor for campo, valor in
+            (("bandeira", bandeira), ("titular", titular), ("validade", validade))
+            if valor
+        }
+        if dados:
+            dados_cartoes[forma] = dados
+
     # Operator attestation only; automatic settlement requires a banking integration.
     if pagamentos.get("PIX", 0) > 0 and not pix_recebido:
         return RedirectResponse(url="/pdv?erro=pix_pendente", status_code=302)
@@ -193,6 +282,8 @@ def finalizar_venda(
         total_liquido       = round(total_liquido, 2),
         observacao          = observacao or None,
         pagamentos          = {forma: valor for forma, valor in pagamentos.items() if valor > 0},
+        finais_cartoes      = finais_cartoes or None,
+        dados_cartoes       = dados_cartoes or None,
     )
     db.add(venda)
     db.flush()  # gera o venda.id sem commitar ainda

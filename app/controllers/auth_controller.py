@@ -165,7 +165,8 @@ def login(
     token = criar_token(token_data)
 
     # Cria a resposta de redirecionamento
-    response = RedirectResponse(url="/dashboard", status_code=302)
+    destino = "/minha-conta" if usuario.role == "cliente" else "/dashboard"
+    response = RedirectResponse(url=destino, status_code=302)
 
     # Define o cookie com o token JWT
     response.set_cookie(

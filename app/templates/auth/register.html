@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registar — AAPM SENAI</title>
+    <title>Cadastro — Adega Vale Âmbar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/auth/register.css">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
-    <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261109-mouse">
-    <script src="/static/js/visual-effects.js?v=20261109-mouse" defer></script>
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
+    <link rel="stylesheet" href="/static/css/password-visibility.css">
+    <script src="/static/js/password-visibility.js" defer></script>
+    <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
+    <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
 <body>
     <div class="spotlight" id="spotlight"></div>
@@ -18,19 +20,14 @@
     <div class="auth-page-wrapper">
         <header class="site-header">
             <div class="nav-brand">
-                <strong>SENAI</strong>
-                <span class="divider">•</span>
-                <span>Educação profissional • Tecnologia</span>
+                <strong>Adega Vale Âmbar</strong>
             </div>
-            <span class="brand-badge">AAPM • SENAI</span>
         </header>
 
         <main class="auth-content-center">
             <div class="auth-box">
                 <div class="auth-titles">
-                    <span class="auth-kicker">REGISTO</span>
                     <h1>Criar nova conta</h1>
-                    <p>Preencha os dados abaixo para registar um novo acesso.</p>
                 </div>
 
                 {% if erro %}
@@ -45,15 +42,18 @@
 
                     <div class="input-field-group">
                         <label for="email">E-mail institucional</label>
-                        <input type="email" id="email" name="email" placeholder="seu.email@senai.br" required autocomplete="email">
+                        <input type="email" id="email" name="email" placeholder="seu@email.com" required autocomplete="email">
                     </div>
 
                     <div class="input-field-group">
                         <label for="senha">Palavra-passe</label>
-                        <input type="password" id="senha" name="senha" placeholder="••••••••" required autocomplete="new-password">
+                        <div class="password-field">
+                            <input type="password" id="senha" name="senha" placeholder="••••••••" required autocomplete="new-password">
+                            {% include "_password_toggle.html" %}
+                        </div>
                     </div>
 
-                    <button type="submit" class="btn-primary">Registar</button>
+                    <button type="submit" class="btn-primary">Criar conta</button>
                 </form>
 
                 <div class="auth-redirect">
@@ -65,8 +65,8 @@
 
         <footer class="welcome-footer">
             <div class="footer-info">
-                <p><strong>Associação de Pais e Mestres</strong>• SENAI</p>
-                <p class="footer-sub">Plataforma interna de gestão acadêmica e operacional.</p>
+                <p><strong>Adega Vale Âmbar</strong></p>
+                <p class="footer-sub">Sistema interno de gestão da adega.</p>
             </div>
             <div class="footer-links">
                 <span>Suporte T.I.</span>
