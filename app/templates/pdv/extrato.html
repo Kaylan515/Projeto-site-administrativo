@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Extrato do PDV — AAPM SENAI</title>
+    <title>Extrato do PDV — Adega Vale Âmbar</title>
 
     <!-- Ligações aos ficheiros CSS e JS específicos -->
     <link rel="stylesheet" href="/static/css/pdv/extrato.css">
     <script src="/static/js/pdv/extrato.js" defer></script>
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
     <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
     <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
@@ -41,7 +41,7 @@
                 <strong>R$ {{ '%.2f'|format(total_bruto) }}</strong>
             </article>
             <article class="resumo-card">
-                <span>Descontos associados</span>
+                <span>Descontos concedidos</span>
                 <strong>R$ {{ '%.2f'|format(total_descontos) }}</strong>
             </article>
             <article class="resumo-card destaque">

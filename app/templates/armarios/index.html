@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Armários — AAPM SENAI</title>
+    <title>Nichos — Adega Vale Âmbar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/armarios/index.css">
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css?v=20261123-menus">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
     <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
     <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
@@ -23,11 +23,11 @@
     <div class="page-wrapper">
         <header class="site-header">
             <div class="nav-brand">
-                <strong>SENAI</strong>
+                <strong>Adega Vale Âmbar</strong>
                 <span class="divider">•</span>
-                <span>Gestão de Armários</span>
+                <span>Gestão de Nichos</span>
             </div>
-            <span class="brand-badge">AAPM • SENAI</span>
+            <span class="brand-badge">Gestão da adega</span>
         </header>
 
         <main class="content-container">
@@ -35,12 +35,12 @@
             <div class="dashboard-header-card">
                 <div class="header-titles">
                     <span class="card-kicker">MÓDULO OPERACIONAL</span>
-                    <h1>Armários</h1>
-                    <p>Controle de atribuição e estado dos armários acadêmicos.</p>
+                    <h1>Nichos</h1>
+                    <p>Acompanhe a disponibilidade e as reservas dos nichos de armazenamento.</p>
                 </div>
                 <div class="header-actions">
                     {% if usuario.role == 'admin' %}
-                    <a href="/armarios/novo" class="btn-primary">+ Novo armário</a>
+                    <a href="/armarios/novo" class="btn-primary">+ Novo nicho</a>
                     {% endif %}
                     <a href="/armarios/historico" class="btn-secondary">Histórico de reservas</a>
                 </div>
@@ -48,13 +48,13 @@
 
             <!-- Feedback / Alertas -->
             {% if request.query_params.get('criado') == 'ok' %}
-            <div class="alert alert-success">Armário cadastrado com sucesso!</div>
+            <div class="alert alert-success">Nicho cadastrado com sucesso!</div>
             {% endif %}
             {% if request.query_params.get('erro') == 'ja_alugado' %}
-            <div class="alert alert-danger">Este armário já foi alugado por outro usuário.</div>
+            <div class="alert alert-danger">Este nicho já foi alugado por outro usuário.</div>
             {% endif %}
             {% if request.query_params.get('erro') == 'desativar_alugado' %}
-            <div class="alert alert-danger">Libere o armário antes de desativá-lo.</div>
+            <div class="alert alert-danger">Libere o nicho antes de desativá-lo.</div>
             {% endif %}
 
             <!-- Resumo de Indicadores -->
@@ -77,7 +77,7 @@
             <form method="get" action="/armarios" class="filter-toolbar">
                 <div class="input-field-group search-flex">
                     <label for="busca">Pesquisa rápida</label>
-                    <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Armário ou aluno">
+                    <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Nicho ou cliente">
                 </div>
 
                 <div class="input-field-group">
@@ -104,9 +104,9 @@
 
                 {% if semestres %}
                 <div class="input-field-group">
-                    <label for="semestre">Semestre</label>
+                    <label for="semestre">Período</label>
                     <select id="semestre" name="semestre">
-                        <option value="">Todos os semestres</option>
+                        <option value="">Todos os períodos</option>
                         {% for item in semestres %}
                         <option value="{{ item }}" {{ 'selected' if semestre == item else '' }}>{{ item }}</option>
                         {% endfor %}
@@ -122,7 +122,7 @@
                 </div>
             </form>
 
-            <!-- Grade de Armários -->
+            <!-- Grade de Nichos -->
             <div class="locker-grid">
                 {% for a in armarios %}
                 <div class="locker-card status-{{ a.status.value }}">
@@ -155,7 +155,7 @@
                             {% if a.status.value == 'disponivel' %}
                             <a href="/armarios/{{ a.id }}/alugar" class="btn-card-action">Alugar</a>
                             {% elif a.status.value == 'alugado' %}
-                            <form action="/armarios/{{ a.id }}/liberar" method="post" data-confirm="Confirma a liberação do armário {{ a.numero }} no sistema AAPM SENAI?">
+                            <form action="/armarios/{{ a.id }}/liberar" method="post" data-confirm="Confirma a liberação do nicho {{ a.numero }} no sistema Adega Vale Âmbar?">
                                 <button type="submit" class="btn-card-action btn-danger-soft">Liberar</button>
                             </form>
                             {% endif %}
@@ -166,7 +166,7 @@
 
                 {% if not armarios %}
                 <div class="empty-state">
-                    <p>Nenhum armário encontrado com os filtros selecionados.</p>
+                    <p>Nenhum nicho encontrado com os filtros selecionados.</p>
                 </div>
                 {% endif %}
             </div>
@@ -175,8 +175,8 @@
 
         <footer class="site-footer">
             <div class="footer-info">
-                <p><strong>Associação de Pais e Mestres</strong>• SENAI</p>
-                <p class="footer-sub">Plataforma interna de gestão acadêmica e operacional.</p>
+                <p><strong>Adega Vale Âmbar</strong></p>
+                <p class="footer-sub">Sistema interno de gestão da adega.</p>
             </div>
         </footer>
     </div>

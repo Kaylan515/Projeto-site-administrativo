@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Armário {{ armario.numero }} — AAPM SENAI</title>
+    <title>Nicho {{ armario.numero }} — Adega Vale Âmbar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/armarios/detalhe.css">
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
     <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
     <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
@@ -23,20 +23,20 @@
     <div class="page-wrapper">
         <header class="site-header">
             <div class="nav-brand">
-                <strong>SENAI</strong>
+                <strong>Adega Vale Âmbar</strong>
                 <span class="divider">•</span>
-                <span>Gestão de Armários</span>
+                <span>Gestão de Nichos</span>
             </div>
-            <span class="brand-badge">AAPM • SENAI</span>
+            <span class="brand-badge">Gestão da adega</span>
         </header>
 
         <main class="content-container">
             <!-- Feedback de ações -->
             {% if request.query_params.get('alugado') == 'ok' %}
-            <div class="alert alert-success">Armário alugado com sucesso!</div>
+            <div class="alert alert-success">Nicho alugado com sucesso!</div>
             {% endif %}
             {% if request.query_params.get('liberado') == 'ok' %}
-            <div class="alert alert-success">Armário liberado com sucesso!</div>
+            <div class="alert alert-success">Nicho liberado com sucesso!</div>
             {% endif %}
             {% if request.query_params.get('editado') == 'ok' %}
             <div class="alert alert-success">Dados atualizados com sucesso!</div>
@@ -46,7 +46,7 @@
                 <div class="card-header-main">
                     <div>
                         <span class="card-kicker">DETALHES DO RECURSO</span>
-                        <h1>Armário {{ armario.numero }}</h1>
+                        <h1>Nicho {{ armario.numero }}</h1>
                     </div>
                     <div>
                         {% if armario.status.value == 'disponivel' %}
@@ -75,7 +75,7 @@
                         <span class="info-value">{{ armario.locatario_nome }}</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">Semestre</span>
+                        <span class="info-label">Período</span>
                         <span class="info-value">{{ armario.semestre }}</span>
                     </div>
                     <div class="info-item full-width">
@@ -98,12 +98,12 @@
                     <h3>Painel Administrativo</h3>
                     <div class="actions-buttons">
                         {% if armario.status.value == 'disponivel' %}
-                        <a href="/armarios/{{ armario.id }}/alugar" class="btn btn-primary">Alugar Armário</a>
+                        <a href="/armarios/{{ armario.id }}/alugar" class="btn btn-primary">Alugar Nicho</a>
                         {% endif %}
 
                         {% if armario.status.value == 'alugado' %}
-                        <form action="/armarios/{{ armario.id }}/liberar" method="post" data-confirm="Confirma a liberação do armário {{ armario.numero }} no sistema AAPM SENAI?">
-                            <button type="submit" class="btn btn-danger">Liberar Armário</button>
+                        <form action="/armarios/{{ armario.id }}/liberar" method="post" data-confirm="Confirma a liberação do nicho {{ armario.numero }} no sistema Adega Vale Âmbar?">
+                            <button type="submit" class="btn btn-danger">Liberar Nicho</button>
                         </form>
                         {% endif %}
 
@@ -127,8 +127,8 @@
 
         <footer class="site-footer">
             <div class="footer-info">
-                <p><strong>Associação de Pais e Mestres</strong>• SENAI</p>
-                <p class="footer-sub">Plataforma interna de gestão acadêmica e operacional.</p>
+                <p><strong>Adega Vale Âmbar</strong></p>
+                <p class="footer-sub">Sistema interno de gestão da adega.</p>
             </div>
         </footer>
     </div>

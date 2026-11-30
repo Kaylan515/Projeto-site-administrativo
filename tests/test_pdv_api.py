@@ -14,6 +14,79 @@ def test_rotas_de_consulta_pdv(cliente):
     assert cliente.get("/pdv/venda/999", follow_redirects=False).status_code == 302
 
 
+def test_cadastra_e_reutiliza_cartoes_ficticios_por_cliente(cliente, db_session):
+    titular = Cliente(nome="Titular de teste")
+    outro = Cliente(nome="Outro cliente")
+    db_session.add_all([titular, outro])
+    db_session.commit()
+    url = f"/pdv/cartoes-teste/{titular.id}"
+
+    for perfil, aprovado in (("debito", True), ("credito_recusado", False)):
+        cadastro = {"perfil": perfil}
+        pagamento = {**cadastro, "centavos": 1500}
+        assert cliente.post(url + "/simular", json=pagamento).status_code == 404
+        assert cliente.post(url, json=cadastro).status_code == 200
+        assert cliente.post(url, json=cadastro).status_code == 200
+        assert cliente.post(url + "/simular", json=pagamento).json() == {
+            "aprovado": aprovado, "centavos": 1500,
+        }
+        outra_url = f"/pdv/cartoes-teste/{outro.id}/simular"
+        assert cliente.post(outra_url, json=pagamento).status_code == 404
+
+    salvos = {cartao["perfil"] for cartao in cliente.get(url).json() if cartao["salvo"]}
+    assert salvos == {"debito", "credito_recusado"}
+    assert cliente.post(url + "/simular", json={"perfil": "debito", "centavos": 0}).status_code == 422
+    assert db_session.query(Venda).count() == 0
+
+
+def test_salva_finais_dos_cartoes_de_debito_e_credito(cliente, db_session):
+    produto = Produto(nome="Caneta", preco=10, estoque_atual=2)
+    db_session.add(produto)
+    db_session.commit()
+    pagamentos = {"Cartão de Débito": 400, "Cartão de Crédito": 600}
+    dados = {
+        "carrinho_json": json.dumps([{"produto_id": produto.id, "quantidade": 1}]),
+        "pagamentos_json": json.dumps(pagamentos),
+        "final_debito": "0042",
+        "final_credito": "9876",
+        "bandeira_debito": "Visa",
+        "titular_debito": "Maria Silva",
+        "validade_debito": "01/29",
+        "bandeira_credito": "Mastercard",
+        "titular_credito": "João Souza",
+        "validade_credito": "12/30",
+    }
+
+    invalida = cliente.post(
+        "/pdv/finalizar", data={**dados, "final_credito": "0000000000000000"},
+        follow_redirects=False,
+    )
+    assert invalida.headers["location"] == "/pdv?erro=final_cartao"
+    validade_invalida = cliente.post(
+        "/pdv/finalizar", data={**dados, "validade_debito": "13/29"},
+        follow_redirects=False,
+    )
+    assert validade_invalida.headers["location"] == "/pdv?erro=dados_cartao"
+    assert db_session.query(Venda).count() == 0
+    assert db_session.get(Produto, produto.id).estoque_atual == 2
+
+    resposta = cliente.post("/pdv/finalizar", data=dados, follow_redirects=False)
+    assert resposta.headers["location"].startswith("/pdv/venda/")
+    db_session.expire_all()
+    venda = db_session.query(Venda).one()
+    assert venda.pagamentos == pagamentos
+    assert venda.finais_cartoes == {"Cartão de Débito": "0042", "Cartão de Crédito": "9876"}
+    assert venda.dados_cartoes == {
+        "Cartão de Débito": {"bandeira": "Visa", "titular": "Maria Silva", "validade": "01/29"},
+        "Cartão de Crédito": {"bandeira": "Mastercard", "titular": "João Souza", "validade": "12/30"},
+    }
+    comprovante = cliente.get(resposta.headers["location"])
+    assert "•••• 0042" in comprovante.text
+    assert "•••• 9876" in comprovante.text
+    assert "(Visa)" in comprovante.text
+    assert "(Mastercard)" in comprovante.text
+
+
 def test_finalizar_venda_com_desconto_associado_e_baixa_estoque(cliente, db_session):
     produto = Produto(nome="Caderno", preco=20, estoque_atual=5)
     associado = Cliente(nome="Joana", matricula="J1", is_associado=True)

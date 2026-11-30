@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard — AAPM SENAI</title>
+    <title>Painel — Adega Vale Âmbar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/dashboard.css?v=20261123-interacoes">
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css?v=20261123-menus">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
     <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
     <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
@@ -47,7 +47,7 @@
                 <a href="/armarios?status=disponivel" class="card {% if armarios_disponiveis == 0 %}amber{% else %}green{% endif %}">
                     <span class="card-icon material-symbols-rounded" aria-hidden="true">lock_open</span>
                     <div class="card-value">{{ armarios_disponiveis }}</div>
-                    <div class="card-label">Armários disponíveis</div>
+                    <div class="card-label">Nichos disponíveis</div>
                     <div class="card-link">Ver mapa</div>
                 </a>
                 <a href="/clientes" class="card blue admin-only">

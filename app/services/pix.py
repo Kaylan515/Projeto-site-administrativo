@@ -21,7 +21,7 @@ def _label(value: str, limit: int) -> str:
     return ''.join(c for c in normalized if c.isalnum() or c == ' ')[:limit].strip()
 
 
-def gerar_pix(centavos: int) -> dict:
+def gerar_pix(centavos: int, *, referencia: str = '***') -> dict:
     key = os.getenv('PIX_KEY', '').strip()
     if not key:
         raise ValueError('A chave PIX ainda nao foi configurada.')
@@ -33,7 +33,7 @@ def gerar_pix(centavos: int) -> dict:
     amount = f'{centavos // 100}.{centavos % 100:02d}'
     payload = (_field('00', '01') + _field('26', merchant) + _field('52', '0000')
                + _field('53', '986') + _field('54', amount) + _field('58', 'BR')
-               + _field('59', name) + _field('60', city) + _field('62', _field('05', '***')) + '6304')
+               + _field('59', name) + _field('60', city) + _field('62', _field('05', referencia)) + '6304')
     payload += f"{binascii.crc_hqx(payload.encode('utf-8'), 0xFFFF):04X}"
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=4)
     qr.add_data(payload)

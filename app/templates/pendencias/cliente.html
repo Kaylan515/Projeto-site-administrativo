@@ -1,0 +1,52 @@
+{% extends "pendencias/base.html" %}
+{% from "pendencias/macros.html" import moeda, estado %}
+{% block titulo %}Minha conta{% endblock %}
+{% block conteudo %}
+<main class="conta-pendencias">
+    <header class="pendencias-header">
+        <div>
+            <p>Adega Vale Âmbar</p>
+            <h1>Minha conta</h1>
+            <p>{{ conta.nome }}</p>
+        </div>
+        <a class="pendencia-botao" href="/auth/logout">Sair</a>
+    </header>
+    <section class="pendencia-painel" aria-labelledby="total-titulo">
+        <h2 id="total-titulo">Total em aberto</h2>
+        <strong class="pendencia-total">{{ moeda(total) }}</strong>
+    </section>
+    <section class="pendencia-painel" aria-labelledby="lancamentos-titulo">
+        <h2 id="lancamentos-titulo">Meus lançamentos</h2>
+        {% for item in pendencias %}
+        <article class="pendencia-linha">
+            <div>
+                <h3>{{ item.descricao }}</h3>
+                <p>#{{ item.id }} · {{ item.criada_em.strftime('%d/%m/%Y') }} · {{ estado(item.status) }}</p>
+            </div>
+            <strong>{{ moeda(item.centavos) }}</strong>
+            {% if item.status == "aberta" and pagar != item.id %}
+            <a class="pendencia-botao primario" href="/minha-conta?pagar={{ item.id }}#pix-{{ item.id }}">Pagar com Pix</a>
+            {% endif %}
+            {% if pagar == item.id %}
+            <div class="pendencia-pix" id="pix-{{ item.id }}">
+                {% if pix %}
+                <p>Escaneie o QR Code no aplicativo do banco ou copie o código. Depois, informe o pagamento para a equipe conferir o recebimento.</p>
+                <img src="{{ pix.qr_code }}" alt="QR Code Pix para o lançamento {{ item.id }}" width="220" height="220">
+                <label for="codigo-pix">Pix copia e cola</label>
+                <textarea id="codigo-pix" readonly rows="3">{{ pix.codigo }}</textarea>
+                <form action="/minha-conta/{{ item.id }}/informar-pix" method="post">
+                    <button class="pendencia-botao primario" type="submit">Informar pagamento</button>
+                </form>
+                {% else %}
+                <p role="alert">{{ erro_pix }}</p>
+                {% endif %}
+                <a href="/minha-conta">Fechar</a>
+            </div>
+            {% endif %}
+        </article>
+        {% else %}
+        <p>Você ainda não tem lançamentos.</p>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

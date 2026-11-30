@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PDV — AAPM SENAI</title>
+    <title>PDV — Adega Vale Âmbar</title>
     
     <!-- Ligações aos ficheiros CSS e JS específicos -->
     <link rel="stylesheet" href="/static/css/pdv/index.css">
-    <script src="/static/js/pdv/index.js?v=20261123-pagamentos" defer></script>
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/pdv/index.js?v=20261130-cartoes-teste" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
     <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
     <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
@@ -43,6 +43,8 @@
         {% elif erro == 'estoque' %}Estoque insuficiente para: {{ request.query_params.get('produto') }}
         {% elif erro == 'pix_pendente' %}Confirme o recebimento do PIX no banco antes de finalizar a venda.
         {% elif erro == 'pagamento' %}Os valores dos pagamentos devem ser válidos e somar exatamente o total da venda. Confira os preços e tente novamente.
+        {% elif erro == 'final_cartao' %}Informe somente os quatro últimos dígitos do cartão.
+        {% elif erro == 'dados_cartao' %}Confira a bandeira, o nome do titular e a validade do cartão (MM/AA).
         {% elif erro == 'quantidade' %}Quantidade inválida.
         {% else %}Ocorreu um erro. Tente novamente.
         {% endif %}
@@ -100,7 +102,7 @@
                         <div class="dropdown-option" data-value="{{ c.id }}" data-associado="{{ 'true' if c.is_associado else 'false' }}">
                             {{ c.nome }}
                             {% if c.matricula %}({{ c.matricula }}){% endif %}
-                            {% if c.is_associado %} — ASSOCIADO{% endif %}
+                            {% if c.is_associado %} — CLUBE{% endif %}
                         </div>
                         {% endfor %}
                     </div>
@@ -139,6 +141,23 @@
                 <div hidden><button type="button" class="btn-secondary" data-remove-payment="PIX">Remover PIX</button></div>
                 <label for="payment-debito">Débito (R$)<input id="payment-debito" class="payment-amount" data-method="Cartão de Débito" inputmode="decimal" type="text" placeholder="0,00" autocomplete="off"></label>
                 <label for="payment-credito">Crédito (R$)<input id="payment-credito" class="payment-amount" data-method="Cartão de Crédito" inputmode="decimal" type="text" placeholder="0,00" autocomplete="off"></label>
+                {% for tipo, forma in [("debito", "Cartão de Débito"), ("credito", "Cartão de Crédito")] %}
+                <fieldset class="card-details" data-card-method="{{ forma }}" hidden disabled>
+                    <legend>{{ forma }} (dados opcionais)</legend>
+                    <label>Últimos quatro dígitos
+                        <input name="final_{{ tipo }}" form="form-venda" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" title="Informe quatro dígitos">
+                    </label>
+                    <label>Bandeira
+                        <input name="bandeira_{{ tipo }}" form="form-venda" type="text" maxlength="30" autocomplete="off">
+                    </label>
+                    <label>Nome do titular
+                        <input name="titular_{{ tipo }}" form="form-venda" type="text" maxlength="100" autocomplete="off">
+                    </label>
+                    <label>Validade (MM/AA)
+                        <input name="validade_{{ tipo }}" form="form-venda" type="text" pattern="(0[1-9]|1[0-2])\x2F[0-9]{2}" maxlength="5" placeholder="MM/AA" autocomplete="off">
+                    </label>
+                </fieldset>
+                {% endfor %}
                 <div class="payment-balance" aria-live="polite">
                     <div><span>Total</span><strong id="payment-total">R$ 0,00</strong></div>
                     <div><span>Valor pago</span><strong id="payment-paid">R$ 0,00</strong></div>
@@ -192,6 +211,27 @@
 
         </div>
     </div>
+    <dialog class="cash-dialog" id="card-test-dialog" aria-labelledby="card-test-title">
+        <h2 id="card-test-title"></h2>
+        <p>Use cartões fictícios para simular pagamentos sem cobrança.</p>
+        <p id="card-test-status" role="status"></p>
+        <form id="card-test-form">
+            <label class="input-field-group">Cartão de teste
+                <select id="card-test-profile" required></select>
+            </label>
+            <label class="input-field-group">Valor da simulação (R$)
+                <input id="card-test-amount" type="text" inputmode="decimal" autocomplete="off">
+            </label>
+            <div class="cash-actions">
+                <button class="btn-secondary" id="card-test-save" type="button">Adicionar cartão de teste</button>
+                <button class="btn-secondary" id="card-test-pay" type="submit">Simular pagamento</button>
+            </div>
+        </form>
+        <form method="dialog" class="cash-actions">
+            <button class="btn-secondary" value="manual">Registrar pagamento na maquininha</button>
+            <button class="btn-secondary" value="cancelar">Fechar</button>
+        </form>
+    </dialog>
     <dialog class="cash-dialog" id="cash-dialog" aria-labelledby="cash-title" aria-describedby="cash-description">
         <form method="dialog" id="cash-form">
             <div class="cash-heading">

@@ -43,7 +43,7 @@ def listar_usuarios(
     if busca:
         termo = f"%{busca}%"
         query = query.filter(or_(Usuario.nome.ilike(termo), Usuario.email.ilike(termo)))
-    if role in ("admin", "operador"):
+    if role in ("admin", "operador", "cliente"):
         query = query.filter(Usuario.role == role)
     if status in ("ativo", "inativo"):
         query = query.filter(Usuario.ativo == (status == "ativo"))
@@ -87,6 +87,7 @@ def listar_usuarios(
 @router.get("/novo")
 def form_novo_usuario(
     request: Request,
+    perfil: str = "",
     admin = Depends(get_admin)
 ):
     """Exibe o formulário de cadastro de novo usuário."""
@@ -96,6 +97,7 @@ def form_novo_usuario(
         {
             "request": request,
             "usuario": admin,
+            "valores": {"role": "cliente"} if perfil == "cliente" else None,
             "editando": None  # sinaliza para o template que é criação
         }
     )
@@ -135,7 +137,7 @@ def criar_usuario(
 
     # Valida se o role enviado é um dos valores permitidos
     # Evita que alguém manipule o formulário e envie um role inválido
-    if role not in ("admin", "operador"):
+    if role not in ("admin", "operador", "cliente"):
         return templates.TemplateResponse(
             request,
             "usuarios/form.html",
@@ -226,7 +228,9 @@ def editar_usuario(
             status_code=400
         )
 
-    if role not in ("admin", "operador"):
+    if role not in ("admin", "operador", "cliente") or (
+        role != editando.role and (role == "cliente" or editando.role == "cliente")
+    ):
         return templates.TemplateResponse(
             request,
             "usuarios/form.html",

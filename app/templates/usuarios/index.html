@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Usuários — AAPM SENAI</title>
+    <title>Usuários — Adega Vale Âmbar</title>
     
     <!-- Google Fonts e Ícones -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,10 +14,10 @@
     <!-- Estilo atualizado com a subpasta CSS de usuários -->
     <link rel="stylesheet" href="/static/css/dashboard.css">
     <link rel="stylesheet" href="/static/css/usuarios/usuarios.css">
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css?v=20261123-menus">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
     <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
     <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
@@ -69,6 +69,7 @@
                             <option value="">Todos os perfis</option>
                             <option value="admin" {{ 'selected' if role == 'admin' else '' }}>Administrador</option>
                             <option value="operador" {{ 'selected' if role == 'operador' else '' }}>Operador</option>
+                            <option value="cliente" {{ 'selected' if role == 'cliente' else '' }}>Cliente</option>
                         </select>
                     </div>
                     <div class="filter-field">
@@ -137,6 +138,7 @@
                                 <td style="text-align: right;">
                                     <div class="actions-cell">
                                         <a href="/usuarios/{{ u.id }}/editar" class="btn-action edit">Editar</a>
+                                        <a href="/usuarios/{{ u.id }}/editar#senha" class="btn-action edit">Redefinir senha</a>
                                         <form action="/usuarios/{{ u.id }}/toggle-ativo" method="post" style="display:inline">
                                             <button type="submit" class="btn-action {{ 'deactivate' if u.ativo else 'activate' }}">
                                                 {{ "Desativar" if u.ativo else "Ativar" }}

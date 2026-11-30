@@ -1,0 +1,6 @@
+{% macro moeda(centavos) -%}
+R$ {{ '%.2f'|format(centavos / 100)|replace('.', ',') }}
+{%- endmacro %}
+{% macro estado(status) -%}
+{{ {'aberta': 'Em aberto', 'informada': 'Aguardando confirmação', 'paga': 'Paga', 'cancelada': 'Cancelada'}[status] }}
+{%- endmacro %}

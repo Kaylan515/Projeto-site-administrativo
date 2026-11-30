@@ -9,14 +9,14 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.controllers import auth_controller
-from app.auth import get_usuario_logado, get_usuario_opcional  # ← troca aqui
+from app.auth import get_equipe, get_usuario_logado, get_usuario_opcional
 from app.controllers import usuario_controller  # ← adicionar
 from app.controllers import produto_controller  # ← adicionar
 from app.controllers import categoria_controller
 from app.controllers import movimentacao_controller
 from app.controllers import armario_controller  # ← adicionar
 
-from app.controllers import cliente_controller, pdv_controller
+from app.controllers import cliente_controller, pdv_controller, pendencia_controller
 from app.database import get_db
 from app.models.produto import Produto
 from app.models.categoria import Categoria
@@ -26,7 +26,7 @@ from app.models.cliente import Cliente
 from app.models.venda import Venda
 from sqlalchemy.orm import Session, joinedload
 
-app = FastAPI(title="Sistema de Estoque")
+app = FastAPI(title="Adega Vale Âmbar")
 
 #Configura o FastAPI para servir arquivos estáticos (CSS, JS, imagens)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
@@ -120,13 +120,14 @@ def _dados_dashboard(db: Session) -> dict:
 # Inclui os routers dos controladores
 app.include_router(auth_controller.router)
 app.include_router(cliente_controller.router)
-app.include_router(pdv_controller.router)
+app.include_router(pdv_controller.router, dependencies=[Depends(get_equipe)])
+app.include_router(pendencia_controller.router)
 # Inclui o router do controlador de usuários (admin)
 app.include_router(usuario_controller.router)  # ← adicionar
-app.include_router(produto_controller.router)  # ← adicionar
+app.include_router(produto_controller.router, dependencies=[Depends(get_equipe)])
 app.include_router(categoria_controller.router)
-app.include_router(movimentacao_controller.router)
-app.include_router(armario_controller.router)   # ← adicionar
+app.include_router(movimentacao_controller.router, dependencies=[Depends(get_equipe)])
+app.include_router(armario_controller.router, dependencies=[Depends(get_equipe)])
 
 
 #Rodar o código: python -m uvicorn app.main:app --reload
@@ -151,6 +152,9 @@ def dashboard(
             "welcome.html",
             {"request": request}
         )
+
+    if usuario.get("role") == "cliente":
+        return RedirectResponse("/minha-conta", status_code=303)
 
     # Logado — exibe o dashboard com os dados do usuário
     return templates.TemplateResponse(

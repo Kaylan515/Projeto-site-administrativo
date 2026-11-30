@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Comprovante #{{ venda.id }} — AAPM SENAI</title>
+    <title>Comprovante #{{ venda.id }} — Adega Vale Âmbar</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- Caminho corrigido para o CSS da pasta pdv -->
@@ -11,9 +11,9 @@
     
     <!-- Script opcional para a página -->
     <script src="/static/js/pdv/comprovante.js" defer></script>
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
     <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
     <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
@@ -21,7 +21,7 @@
 <body>
     <div class="cupom-wrapper">
         <div class="cupom">
-            <div class="titulo">AAPM SENAI</div>
+            <div class="titulo">Adega Vale Âmbar</div>
             <div class="subtitulo">
                 Venda #{{ venda.id }} —
                 {{ venda.criado_em.strftime('%d/%m/%Y %H:%M') }}
@@ -35,7 +35,7 @@
             </div>
             {% if venda.cliente.is_associado %}
             <div class="item-linha desc-linha">
-                <span>Associado</span>
+                <span>Membro do clube</span>
                 <span>✓ {{ venda.desconto_percentual|int }}% desc.</span>
             </div>
             {% endif %}
@@ -75,7 +75,9 @@
             <div class="receipt-payment-title">Formas de pagamento</div>
             {% if venda.pagamentos %}
             {% for forma, centavos in venda.pagamentos.items() %}
-            <div class="item-linha"><span>{{ forma }}</span><span>R$ {{ "%.2f"|format(centavos / 100) }}</span></div>
+            {% set final = (venda.finais_cartoes or {}).get(forma) %}
+            {% set bandeira = (venda.dados_cartoes or {}).get(forma, {}).get("bandeira") %}
+            <div class="item-linha"><span>{{ forma }}{% if bandeira %} ({{ bandeira }}){% endif %}{% if final %} •••• {{ final }}{% endif %}</span><span>R$ {{ "%.2f"|format(centavos / 100) }}</span></div>
             {% endfor %}
             {% else %}
             <div class="item-desc">Não informado nesta venda.</div>

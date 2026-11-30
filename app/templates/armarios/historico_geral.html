@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Histórico de Reservas — AAPM SENAI</title>
+    <title>Histórico de Reservas — Adega Vale Âmbar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/armarios/historico_geral.css">
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css?v=20261123-menus">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
     <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
     <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
@@ -23,11 +23,11 @@
     <div class="page-wrapper">
         <header class="site-header">
             <div class="nav-brand">
-                <strong>SENAI</strong>
+                <strong>Adega Vale Âmbar</strong>
                 <span class="divider">•</span>
-                <span>Gestão de Armários</span>
+                <span>Gestão de Nichos</span>
             </div>
-            <span class="brand-badge">AAPM • SENAI</span>
+            <span class="brand-badge">Gestão da adega</span>
         </header>
 
         <main class="content-container">
@@ -37,20 +37,20 @@
                         <span class="card-kicker">AUDITORIA E REGISTOS</span>
                         <h1>Histórico de reservas</h1>
                     </div>
-                    <a href="/armarios" class="btn-secondary">Voltar aos armários</a>
+                    <a href="/armarios" class="btn-secondary">Voltar aos nichos</a>
                 </div>
 
                 <!-- Barra de Pesquisa e Filtros -->
                 <form method="get" class="search-filter-form">
                     <div class="input-field-group search-group">
                         <label for="busca">Pesquisar</label>
-                        <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Aluno ou armário">
+                        <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Cliente ou nicho">
                     </div>
 
                     <div class="input-field-group select-group">
-                        <label for="semestre">Semestre</label>
+                        <label for="semestre">Período</label>
                         <select id="semestre" name="semestre">
-                            <option value="">Todos os semestres</option>
+                            <option value="">Todos os períodos</option>
                             {% for item in semestres %}
                             <option value="{{ item }}" {{ 'selected' if semestre == item else '' }}>{{ item }}</option>
                             {% endfor %}
@@ -68,9 +68,9 @@
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Armário</th>
-                                <th>Aluno</th>
-                                <th>Semestre</th>
+                                <th>Nicho</th>
+                                <th>Cliente</th>
+                                <th>Período</th>
                                 <th>Início</th>
                                 <th>Fim</th>
                             </tr>
@@ -119,8 +119,8 @@
 
         <footer class="site-footer">
             <div class="footer-info">
-                <p><strong>Associação de Pais e Mestres</strong>• SENAI</p>
-                <p class="footer-sub">Plataforma interna de gestão acadêmica e operacional.</p>
+                <p><strong>Adega Vale Âmbar</strong></p>
+                <p class="footer-sub">Sistema interno de gestão da adega.</p>
             </div>
         </footer>
     </div>

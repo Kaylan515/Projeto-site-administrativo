@@ -5,7 +5,7 @@ from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
 from app.database import Base, get_db
 from app.main import app
-from app.auth import get_usuario_logado, get_usuario_opcional, get_admin
+from app.auth import get_usuario_logado, get_usuario_opcional, get_admin, get_equipe
 
 #Criar banco de dados em memória ram.
 @pytest.fixture
@@ -37,6 +37,7 @@ def cliente(db_session):
     app.dependency_overrides[get_db] = get_db_teste
     app.dependency_overrides[get_usuario_logado] = usuario_falso
     app.dependency_overrides[get_admin] = usuario_falso
+    app.dependency_overrides[get_equipe] = usuario_falso
     app.dependency_overrides[get_usuario_opcional] = usuario_falso
 
     with TestClient(app) as teste_client:

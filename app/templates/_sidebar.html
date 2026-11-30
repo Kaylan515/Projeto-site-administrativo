@@ -1,11 +1,11 @@
 {# Shared navigation uses only the authenticated account supplied by the controller. #}
 {% set current_path = request.url.path %}
-{% set nav_items = [('/dashboard', '⊞', 'Dashboard', false), ('/produtos', '📦', 'Produtos', false), ('/categorias', '🏷', 'Categorias', true), ('/movimentacoes', '▤', 'Movimentações', true), ('/armarios', '🔒', 'Armários', false), ('/clientes', '👥', 'Clientes', true), ('/pdv', '🛒', 'Ponto de venda', false)] %}
+{% set nav_items = [('/dashboard', '⊞', 'Painel', false), ('/produtos', '📦', 'Produtos', false), ('/categorias', '🏷', 'Categorias', true), ('/movimentacoes', '▤', 'Movimentações', true), ('/armarios', '🔒', 'Nichos', false), ('/clientes', '👥', 'Clientes', true), ('/pendencias', '▧', 'Pendências', true), ('/pdv', '🛒', 'Ponto de venda', false)] %}
 <aside class="sidebar" aria-label="Menu principal">
     <div class="sidebar-logo">
         <div class="logo-tag">Sistema</div>
-        <div class="logo-name">AAPM</div>
-        <div class="logo-sub">SENAI — Gestão de Loja</div>
+        <div class="logo-name">Vale Âmbar</div>
+        <div class="logo-sub">Gestão da adega</div>
     </div>
     <nav class="sidebar-nav" aria-label="Navegação principal">
         <div class="nav-section">Principal</div>

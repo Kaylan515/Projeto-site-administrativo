@@ -1,0 +1,78 @@
+{% extends "pendencias/base.html" %}
+{% from "pendencias/macros.html" import moeda, estado %}
+{% block titulo %}Pendências{% endblock %}
+{% block scripts %}<script src="/static/js/ui.js?v=vale-ambar" defer></script>{% endblock %}
+{% block conteudo %}
+<div class="layout">
+    {% include "_sidebar.html" %}
+    <main class="main conta-pendencias">
+        <header class="pendencias-header">
+            <div>
+                <h1>Pendências</h1>
+                <p>{{ total_clientes }} cliente(s) com pendências · {{ moeda(total) }} em aberto</p>
+            </div>
+            <a class="pendencia-botao" href="{{ '/pendencias' if historico else '/pendencias?historico=true' }}">{{ 'Ver em aberto' if historico else 'Ver histórico' }}</a>
+        </header>
+        {% set erro = request.query_params.get('erro') %}
+        {% if erro %}
+        <p role="alert">{{ {'cliente': 'Selecione uma conta de cliente ativa.', 'dados': 'Preencha a descrição e informe um valor positivo com até duas casas decimais.', 'status': 'Este lançamento já foi atualizado.'}.get(erro, 'Não foi possível concluir a operação.') }}</p>
+        {% elif request.query_params.get('sucesso') %}
+        <p role="status">Lançamento salvo.</p>
+        {% endif %}
+        <section class="pendencia-painel" aria-labelledby="novo-titulo">
+            <h2 id="novo-titulo">Adicionar pendência</h2>
+            {% if clientes %}
+            <form class="pendencia-cadastro" method="post" action="/pendencias">
+                <label>Cliente
+                    <select name="cliente_id" required>
+                        <option value="">Selecione</option>
+                        {% for cliente in clientes %}
+                        <option value="{{ cliente.id }}">{{ cliente.nome.split() | first | default('') }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Produto ou descrição
+                    <input name="descricao" maxlength="150" placeholder="Ex. 2 fichas" required>
+                </label>
+                <label>Valor total (R$)
+                    <input name="valor" inputmode="decimal" maxlength="12" placeholder="0,00" required>
+                </label>
+                <button class="pendencia-botao primario" type="submit">Adicionar</button>
+            </form>
+            {% else %}
+            <p>Cadastre uma conta com o perfil Cliente para lançar pendências.</p>
+            {% endif %}
+            <a class="pendencia-link-cadastro" href="/usuarios/novo?perfil=cliente">Cadastrar conta de cliente</a>
+        </section>
+        <section class="pendencia-painel" aria-labelledby="lista-titulo">
+            <h2 id="lista-titulo">{{ 'Histórico de lançamentos' if historico else 'Lançamentos em aberto' }}</h2>
+            {% for item in pendencias %}
+            <article class="pendencia-linha">
+                <div>
+                    <h3>{{ item.cliente.nome }} · {{ item.descricao }}</h3>
+                    <p>#{{ item.id }} · {{ item.cliente.email }} · {{ estado(item.status) }}</p>
+                </div>
+                <strong>{{ moeda(item.centavos) }}</strong>
+                {% if item.status in ('aberta', 'informada') %}
+                <div class="pendencia-acoes">
+                    <form action="/pendencias/{{ item.id }}/resolver" method="post" data-confirm="Confirma que este pagamento foi recebido?">
+                        <button class="pendencia-botao primario" name="acao" value="confirmar">Confirmar recebimento</button>
+                    </form>
+                    {% if item.status == 'informada' %}
+                    <form action="/pendencias/{{ item.id }}/resolver" method="post" data-confirm="Reabrir a pendência para o cliente?">
+                        <button class="pendencia-botao" name="acao" value="reabrir">Reabrir</button>
+                    </form>
+                    {% endif %}
+                    <form action="/pendencias/{{ item.id }}/resolver" method="post" data-confirm="Cancelar este lançamento?">
+                        <button class="pendencia-botao" name="acao" value="cancelar">Cancelar pendência</button>
+                    </form>
+                </div>
+                {% endif %}
+            </article>
+            {% else %}
+            <p>Nenhum lançamento encontrado.</p>
+            {% endfor %}
+        </section>
+    </main>
+</div>
+{% endblock %}

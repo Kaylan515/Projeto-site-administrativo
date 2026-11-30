@@ -10,9 +10,13 @@
 from datetime import datetime, timedelta, timezone
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from fastapi import Request, HTTPException, status
+from fastapi import Depends, Request, HTTPException, status
+from sqlalchemy.orm import Session
 from dotenv import load_dotenv
 import os
+
+from app.database import get_db
+from app.models.usuario import Usuario
 
 load_dotenv()
 
@@ -170,19 +174,27 @@ def get_usuario_opcional(request: Request) -> dict | None:
     except HTTPException:
         return None
     
-def get_admin(request: Request) -> dict:
+def validar_perfil_atual(usuario: dict, db: Session, perfis: tuple[str, ...]) -> Usuario:
+    conta = db.get(Usuario, usuario.get("id")) if usuario.get("id") else None
+    if (
+        not conta or not conta.ativo or conta.email != usuario.get("sub")
+        or conta.role != usuario.get("role") or conta.role not in perfis
+    ):
+        raise HTTPException(status_code=403, detail="Acesso restrito ao perfil indicado.")
+    return conta
+
+
+def get_equipe(usuario=Depends(get_usuario_logado), db: Session = Depends(get_db)) -> dict:
+    validar_perfil_atual(usuario, db, ("admin", "operador"))
+    return usuario
+
+
+def get_admin(usuario=Depends(get_usuario_logado), db: Session = Depends(get_db)) -> dict:
     """
     Dependência que exige login E perfil admin.
     Usar em rotas exclusivas de administradores.
     
     Lança 403 se o usuário estiver logado mas não for admin.
     """
-    usuario = get_usuario_logado(request)
-
-    if usuario.get("role") != "admin":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Acesso restrito a administradores."
-        )
-
+    validar_perfil_atual(usuario, db, ("admin",))
     return usuario

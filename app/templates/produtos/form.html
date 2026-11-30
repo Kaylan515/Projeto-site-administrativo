@@ -3,16 +3,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>{{ "Editar" if editando else "Novo" }} Produto — AAPM SENAI</title>
+    <title>{{ "Editar" if editando else "Novo" }} Produto — Adega Vale Âmbar</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- Ligações aos ficheiros CSS e JS específicos da pasta produtos -->
     <link rel="stylesheet" href="/static/css/produtos/form.css">
     <script src="/static/js/produtos/form.js" defer></script>
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css?v=20261123-menus">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
     <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
     <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
@@ -37,7 +37,7 @@
 
             <label class="form-group">Nome:
                 <input type="text" name="nome"
-                    value="{{ editando.nome if editando else (valores.nome if valores else '') }}" required placeholder="Ex: Caderno Universitário">
+                    value="{{ editando.nome if editando else (valores.nome if valores else '') }}" required placeholder="Ex: Suco integral de uva 750 ml">
             </label>
 
             <div class="form-row">
@@ -61,17 +61,14 @@
             </label>
 
             <label class="form-group" id="detalhe-variacao-wrap">Detalhe da variação:
-                <input type="text" name="variacao" id="input-variacao" list="variacoes-sugeridas" placeholder="Ex.: M, GG, HB, 2B ou Azul"
+                <input type="text" name="variacao" id="input-variacao" list="variacoes-sugeridas" placeholder="Ex.: 750 ml ou caixa com 6"
                     value="{{ editando.variacao if editando else (valores.variacao if valores else '') }}">
                 <datalist id="variacoes-sugeridas">
-                    <option value="Único">
-                    <option value="P">
-                    <option value="M">
-                    <option value="G">
-                    <option value="GG">
-                    <option value="HB">
-                    <option value="2B">
-                    <option value="4B">
+                    <option value="350 ml">
+                    <option value="500 ml">
+                    <option value="750 ml">
+                    <option value="1 L">
+                    <option value="Caixa com 6">
                 </datalist>
             </label>
 

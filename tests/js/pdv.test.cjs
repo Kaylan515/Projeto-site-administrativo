@@ -16,7 +16,7 @@ function setup() {
         };
         return nodes[id];
     }
-    const fields = ['PIX','Dinheiro','Cart?o de D?bito','Cart?o de Cr?dito'].map((method, i) => {
+    const fields = ['PIX','Dinheiro','Cartão de Débito','Cartão de Crédito'].map((method, i) => {
         const field = get(['payment-pix','payment-dinheiro','payment-debito','payment-credito'][i]);
         field.dataset = { method }; return field;
     });
@@ -41,6 +41,34 @@ test('pagamento misto so libera com soma exata', () => {
     get('payment-credito').value = '59,99'; assert.equal(run('atualizarPagamentos()'), false);
     get('payment-credito').value = '60,01'; assert.equal(run('atualizarPagamentos()'), false);
     get('payment-credito').value = 'abc'; assert.equal(run('atualizarPagamentos()'), false);
+});
+test('botao de debito abre a tela e reutiliza o cartao de teste salvo', async () => {
+    const { context, get, run } = setup();
+    const chamadas = [];
+    context.Option = function (label, value) { this.label = label; this.value = value; };
+    get('card-test-profile').replaceChildren = function (...opcoes) {
+        this.value = opcoes[0]?.value ?? '';
+    };
+    context.fetch = async (url, opcoes) => {
+        chamadas.push([url, opcoes.body && JSON.parse(opcoes.body)]);
+        const resultado = url.endsWith('/simular')
+            ? { aprovado: true, centavos: 10000 }
+            : [{ perfil: 'debito', rotulo: 'Débito de teste', salvo: false }];
+        return { ok: true, json: async () => resultado };
+    };
+    await run("clienteAtual.id = 7; selecionarPagamento({dataset: {value: 'Cartão de Débito'}})");
+    assert.equal(get('card-test-dialog').open, true);
+    assert.equal(get('card-test-pay').disabled, true);
+    await get('card-test-save').onclick();
+    assert.equal(get('card-test-pay').disabled, false);
+    await get('card-test-form').onsubmit({ preventDefault() {} });
+    assert.match(get('card-test-status').textContent, /Simulação aprovada/);
+    assert.deepEqual(chamadas, [
+        ['/pdv/cartoes-teste/7', undefined],
+        ['/pdv/cartoes-teste/7', { perfil: 'debito' }],
+        ['/pdv/cartoes-teste/7/simular', { perfil: 'debito', centavos: 10000 }],
+    ]);
+    assert.equal(get('payment-debito').value, '');
 });
 test('mudanca de desconto exige reajustar pagamentos', () => {
     const { get, run } = setup(); get('payment-debito').value = '100,00';

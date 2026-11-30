@@ -1,6 +1,6 @@
 /**
  * ==========================================================================
- * LISTAGEM DE CATEGORIAS SCRIPT — AAPM SENAI
+ * LISTAGEM DE CATEGORIAS SCRIPT — Adega Vale Âmbar
  * ==========================================================================
  */
 
@@ -20,9 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const qtdProdutos = badgeProdutos ? parseInt(badgeProdutos.textContent.trim()) || 0 : 0;
 
             if (qtdProdutos > 0) {
-                // Se houver produtos vinculados, intercepta o clique padrão e exibe o modal customizado AAPM SENAI
+                // Se houver produtos vinculados, intercepta o clique padrão e exibe o modal customizado Adega Vale Âmbar
                 e.preventDefault();
-                const mensagem = `A categoria "${nomeCategoria}" está vinculada a ${qtdProdutos} produto(s). Confirma a desativação desta categoria no sistema AAPM SENAI?`;
+                const mensagem = `A categoria "${nomeCategoria}" está vinculada a ${qtdProdutos} produto(s). Confirma a desativação desta categoria no sistema Adega Vale Âmbar?`;
 
                 if (typeof window.showAppConfirm === 'function') {
                     window.showAppConfirm(mensagem, () => {
@@ -42,5 +42,5 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    console.log("Listagem de categorias inicializada com sucesso (AAPM SENAI).");
+    console.log("Listagem de categorias inicializada com sucesso (Adega Vale Âmbar).");
 });

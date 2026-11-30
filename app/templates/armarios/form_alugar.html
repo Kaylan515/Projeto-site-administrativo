@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alugar Armário {{ armario.numero }} — AAPM SENAI</title>
+    <title>Alugar Nicho {{ armario.numero }} — Adega Vale Âmbar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/armarios/form_alugar.css">
-    <script src="/static/js/ui.js?v=20261109-manual-nav" defer></script>
+    <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css">
     <link rel="stylesheet" href="/static/css/typography.css">
-    <link rel="stylesheet" href="/static/css/background.css">
+    <link rel="stylesheet" href="/static/css/background.css?v=vale-ambar">
     <link rel="stylesheet" href="/static/css/visual-effects.css?v=20261123-hover">
     <script src="/static/js/visual-effects.js?v=20261123-hover" defer></script>
 </head>
@@ -23,18 +23,18 @@
     <div class="auth-page-wrapper">
         <header class="site-header">
             <div class="nav-brand">
-                <strong>SENAI</strong>
+                <strong>Adega Vale Âmbar</strong>
                 <span class="divider">•</span>
-                <span>Gestão de Armários</span>
+                <span>Gestão de Nichos</span>
             </div>
-            <span class="brand-badge">AAPM • SENAI</span>
+            <span class="brand-badge">Gestão da adega</span>
         </header>
 
         <main class="auth-content-center">
             <div class="auth-box">
                 <div class="auth-titles">
                     <span class="auth-kicker">ALUGUER DE RECURSO</span>
-                    <h1>Alugar Armário {{ armario.numero }}</h1>
+                    <h1>Alugar Nicho {{ armario.numero }}</h1>
                     {% if armario.localizacao %}
                     <p>Localização: <strong>{{ armario.localizacao }}</strong></p>
                     {% else %}
@@ -49,11 +49,11 @@
                 <form action="/armarios/{{ armario.id }}/alugar" method="post" class="auth-form">
                     <div class="input-field-group">
                         <label for="locatario_nome">Nome do locatário</label>
-                        <input type="text" id="locatario_nome" name="locatario_nome" placeholder="Nome completo do aluno" required autofocus autocomplete="off">
+                        <input type="text" id="locatario_nome" name="locatario_nome" placeholder="Nome completo do cliente" required autofocus autocomplete="off">
                     </div>
 
                     <div class="input-field-group">
-                        <label for="semestre">Semestre</label>
+                        <label for="semestre">Período</label>
                         <input type="text" id="semestre" name="semestre" placeholder="Ex: 2026.1" list="semestres-sugeridos" required autocomplete="off">
                         <datalist id="semestres-sugeridos">
                             <option value="2025.1">
@@ -78,8 +78,8 @@
 
         <footer class="welcome-footer">
             <div class="footer-info">
-                <p><strong>Associação de Pais e Mestres</strong>• SENAI</p>
-                <p class="footer-sub">Plataforma interna de gestão acadêmica e operacional.</p>
+                <p><strong>Adega Vale Âmbar</strong></p>
+                <p class="footer-sub">Sistema interno de gestão da adega.</p>
             </div>
         </footer>
     </div>
