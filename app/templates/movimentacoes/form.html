@@ -3,10 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Nova Movimentação — Adega Vale Âmbar</title>
+    <title>Nova Movimentação | Adega Vale Âmbar</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/css/movimentacoes/form.css">
-    <script src="/static/js/movimentacoes/form.js" defer></script>
+    <script src="/static/js/movimentacoes/form.js?v=20261201-preco-entrada" defer></script>
     <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css?v=20261123-menus">
     <link rel="stylesheet" href="/static/css/typography.css">
@@ -70,9 +70,10 @@
                 </div>
 
                 <div class="input-group">
-                    <label for="input-preco">Preço unitário (R$)</label>
+                    <label for="input-preco">Preço de venda unitário (R$)</label>
                     <input type="number" name="preco_unitario" step="0.01" min="0" required id="input-preco"
                         class="form-control" placeholder="0,00">
+                    <small>Na entrada, este valor atualiza o preço de venda usado no PDV; na saída, serve apenas para o histórico.</small>
                 </div>
             </div>
 

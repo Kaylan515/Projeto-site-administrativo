@@ -25,6 +25,7 @@ from app.database import get_db
 from app.models.venda import Venda, ItemVenda
 from app.models.produto import Produto
 from app.models.cliente import CartaoTeste, Cliente
+from app.models.cartao_salvo import CartaoSalvo
 from app.auth import get_usuario_logado
 
 router = APIRouter(prefix="/pdv", tags=["PDV"])
@@ -46,6 +47,15 @@ class CadastroCartaoTeste(BaseModel):
 
 class PagamentoCartaoTeste(CadastroCartaoTeste):
     centavos: int = Field(strict=True, gt=0, le=9007199254740991)
+
+
+class CadastroCartaoSalvo(BaseModel):
+    tipo: str
+    bandeira: str
+    titular: str
+    ultimos_quatro: str
+    validade: str
+    consentimento: bool
 
 
 def verificar_cliente_cartao(db: Session, cliente_id: int):
@@ -86,6 +96,67 @@ def simular_cartao(cliente_id: int, dados: PagamentoCartaoTeste, db: Session = D
     return {"aprovado": PERFIS_CARTAO_TESTE[dados.perfil]["aprovado"], "centavos": dados.centavos}
 
 
+@router.get("/cartoes-salvos/{cliente_id}")
+def listar_cartoes_salvos(cliente_id: int, db: Session = Depends(get_db), usuario=Depends(get_usuario_logado)):
+    verificar_cliente_cartao(db, cliente_id)
+    cartoes = db.query(CartaoSalvo).filter_by(cliente_id=cliente_id).order_by(CartaoSalvo.criado_em.desc(), CartaoSalvo.id.desc()).all()
+    return [
+        {
+            "id": cartao.id,
+            "tipo": cartao.tipo,
+            "bandeira": cartao.bandeira,
+            "titular": cartao.titular,
+            "ultimos_quatro": cartao.ultimos_quatro,
+            "validade": cartao.validade,
+        }
+        for cartao in cartoes
+    ]
+
+
+@router.post("/cartoes-salvos/{cliente_id}")
+def salvar_cartao(cliente_id: int, dados: CadastroCartaoSalvo, db: Session = Depends(get_db), usuario=Depends(get_usuario_logado)):
+    verificar_cliente_cartao(db, cliente_id)
+    tipo = dados.tipo.strip().lower()
+    bandeira = dados.bandeira.strip()
+    titular = dados.titular.strip()
+    ultimos_quatro = dados.ultimos_quatro.strip()
+    validade = dados.validade.strip()
+    if not dados.consentimento:
+        raise HTTPException(status_code=400, detail="Confirme a autorização do cliente para salvar os dados básicos do cartão.")
+    if tipo not in {"debito", "credito"}:
+        raise HTTPException(status_code=400, detail="Selecione débito ou crédito.")
+    if not bandeira or len(bandeira) > 30 or not titular or len(titular) > 100:
+        raise HTTPException(status_code=400, detail="Confira a bandeira e o nome do titular.")
+    if not re.fullmatch(r"[0-9]{4}", ultimos_quatro):
+        raise HTTPException(status_code=400, detail="Informe somente os quatro últimos dígitos.")
+    if not re.fullmatch(r"(0[1-9]|1[0-2])/[0-9]{2}", validade):
+        raise HTTPException(status_code=400, detail="Informe a validade no formato MM/AA.")
+
+    cartao = CartaoSalvo(
+        cliente_id=cliente_id,
+        tipo=tipo,
+        bandeira=bandeira,
+        titular=titular,
+        ultimos_quatro=ultimos_quatro,
+        validade=validade,
+    )
+    db.add(cartao)
+    db.commit()
+    db.refresh(cartao)
+    return {"id": cartao.id, "salvo": True}
+
+
+@router.delete("/cartoes-salvos/{cliente_id}/{cartao_id}")
+def excluir_cartao_salvo(cliente_id: int, cartao_id: int, db: Session = Depends(get_db), usuario=Depends(get_usuario_logado)):
+    verificar_cliente_cartao(db, cliente_id)
+    cartao = db.query(CartaoSalvo).filter_by(id=cartao_id, cliente_id=cliente_id).first()
+    if not cartao:
+        raise HTTPException(status_code=404, detail="Cartão salvo não encontrado.")
+    db.delete(cartao)
+    db.commit()
+    return {"excluido": True}
+
+
 @router.get("/")
 def tela_pdv(
     request: Request,
@@ -108,6 +179,14 @@ def tela_pdv(
         .order_by(Cliente.nome)
         .all()
     )
+    compras_por_cliente = {}
+    if clientes:
+        compras_por_cliente = dict(
+            db.query(Venda.cliente_id, func.count(Venda.id))
+            .filter(Venda.cliente_id.in_([cliente.id for cliente in clientes]))
+            .group_by(Venda.cliente_id)
+            .all()
+        )
 
     return templates.TemplateResponse(
         request,
@@ -117,6 +196,7 @@ def tela_pdv(
             "usuario":             usuario,
             "produtos":            produtos,
             "clientes":            clientes,
+            "compras_por_cliente":  compras_por_cliente,
             "desconto_associado":  DESCONTO_ASSOCIADO,
         }
     )
@@ -187,7 +267,16 @@ def finalizar_venda(
             Cliente.ativo == True
         ).first()
 
-        if cliente and cliente.is_associado:
+        if not cliente:
+            return RedirectResponse(url="/pdv?erro=cliente", status_code=302)
+
+        compras_anteriores = 0
+        if cliente:
+            compras_anteriores = db.query(func.count(Venda.id)).filter(
+                Venda.cliente_id == cliente.id
+            ).scalar() or 0
+
+        if cliente and cliente.is_associado and compras_anteriores > 5:
             desconto_percentual = DESCONTO_ASSOCIADO
 
     # ── Valida estoque e calcula totais ──────────────────────

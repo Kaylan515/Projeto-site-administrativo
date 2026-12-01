@@ -25,7 +25,7 @@ from app.models.movimentacao import Movimentacao, TipoMovimentacao
 from app.models.categoria import Categoria
 from app.auth import get_usuario_logado, get_usuario_opcional
 
-app = FastAPI(title="Adega Vale Âmbar")
+app = FastAPI(title="Adega Vale Âmbar", docs_url=None, redoc_url=None, openapi_url=None)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 

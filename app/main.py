@@ -1,3 +1,5 @@
+import logging
+
 # ============================================================
 # main.py — Ponto de entrada da aplicação
 # ============================================================
@@ -21,18 +23,18 @@ from app.database import get_db
 from app.models.produto import Produto
 from app.models.categoria import Categoria
 from app.models.movimentacao import Movimentacao
-from app.models.armario import Armario, StatusArmario
 from app.models.cliente import Cliente
 from app.models.venda import Venda
 from sqlalchemy.orm import Session, joinedload
 
-app = FastAPI(title="Adega Vale Âmbar")
+app = FastAPI(title="Adega Vale Âmbar", docs_url=None, redoc_url=None, openapi_url=None)
 
 #Configura o FastAPI para servir arquivos estáticos (CSS, JS, imagens)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 # Configura o Jinja2 para renderizar os templates HTML
 templates = Jinja2Templates(directory="app/templates")
+logger = logging.getLogger("uvicorn.error")
 
 
 @app.exception_handler(StarletteHTTPException)
@@ -49,6 +51,12 @@ async def pagina_http_erro(request: Request, exc: StarletteHTTPException):
 
 @app.exception_handler(Exception)
 async def pagina_erro_interno(request: Request, exc: Exception):
+    logger.error(
+        "Erro interno ao processar %s %s",
+        request.method,
+        request.url.path,
+        exc_info=(type(exc), exc, exc.__traceback__),
+    )
     return templates.TemplateResponse(request, "erro.html", {"request": request, "codigo": 500, "titulo": "Erro interno", "mensagem": "Ocorreu uma falha inesperada. Tente novamente ou retorne ao painel."}, status_code=500)
 def _dados_dashboard(db: Session) -> dict:
     """Monta os indicadores exibidos no painel principal."""
@@ -88,19 +96,8 @@ def _dados_dashboard(db: Session) -> dict:
         grafico_estoque.append({"nome": item.nome, "quantidade": item.estoque_atual, "percentual": percentual, "cor": cor})
         partes_pizza.append(f"{cor} {inicio:.2%} {fim:.2%}")
     grafico_pizza = ", ".join(partes_pizza) or "#443633 0 100%"
-    total_armarios = db.query(Armario).filter(Armario.ativo == True).count()
     total_clientes = db.query(Cliente).filter(Cliente.ativo == True).count()
     total_vendas = db.query(Venda).count()
-    armarios_disponiveis = (
-        db.query(Armario)
-        .filter(Armario.ativo == True, Armario.status == StatusArmario.DISPONIVEL)
-        .count()
-    )
-    armarios_alugados = (
-        db.query(Armario)
-        .filter(Armario.ativo == True, Armario.status == StatusArmario.ALUGADO)
-        .count()
-    )
 
     return {
         "total_produtos": total_produtos,
@@ -110,9 +107,6 @@ def _dados_dashboard(db: Session) -> dict:
         "movimentacoes_recentes": movimentacoes_recentes,
         "grafico_estoque": grafico_estoque,
         "grafico_pizza": grafico_pizza,
-        "total_armarios": total_armarios,
-        "armarios_disponiveis": armarios_disponiveis,
-        "armarios_alugados": armarios_alugados,
         "total_clientes": total_clientes,
         "total_vendas": total_vendas,
     }

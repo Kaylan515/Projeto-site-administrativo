@@ -3,12 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>{{ "Editar" if editando else "Novo" }} Produto — Adega Vale Âmbar</title>
+    <title>{{ "Editar" if editando else "Novo" }} Produto | Adega Vale Âmbar</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- Ligações aos ficheiros CSS e JS específicos da pasta produtos -->
-    <link rel="stylesheet" href="/static/css/produtos/form.css">
-    <script src="/static/js/produtos/form.js" defer></script>
+    <link rel="stylesheet" href="/static/css/produtos/form.css?v=20261201-images-responsive">
+    <script src="/static/js/produtos/form.js?v=20261201-embalagem-volume" defer></script>
     <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css?v=20261123-menus">
     <link rel="stylesheet" href="/static/css/typography.css">
@@ -53,22 +53,29 @@
                 </label>
             </div>
 
-            <label class="form-group">O produto possui variação?
-                <select name="possui_variacao" id="possui-variacao">
-                    <option value="nao" {{ 'selected' if not (editando and editando.variacao) else '' }}>Não</option>
-                    <option value="sim" {{ 'selected' if (editando and editando.variacao) or (valores and valores.possui_variacao == 'sim') else '' }}>Sim</option>
-                </select>
-            </label>
+            <input type="hidden" name="possui_variacao" id="possui-variacao"
+                value="{{ 'sim' if (editando and editando.variacao) or (valores and valores.variacao) else 'nao' }}">
 
-            <label class="form-group" id="detalhe-variacao-wrap">Detalhe da variação:
-                <input type="text" name="variacao" id="input-variacao" list="variacoes-sugeridas" placeholder="Ex.: 750 ml ou caixa com 6"
+            <label class="form-group">Embalagem e volume:
+                <input type="text" name="variacao" id="input-variacao" list="variacoes-sugeridas" placeholder="Ex.: Lata 350 ml ou Garrafa 750 ml"
                     value="{{ editando.variacao if editando else (valores.variacao if valores else '') }}">
                 <datalist id="variacoes-sugeridas">
-                    <option value="350 ml">
-                    <option value="500 ml">
-                    <option value="750 ml">
-                    <option value="1 L">
-                    <option value="Caixa com 6">
+                    <option value="Lata 269 ml">
+                    <option value="Lata 250 ml">
+                    <option value="Lata 310 ml">
+                    <option value="Lata 350 ml">
+                    <option value="Lata 473 ml">
+                    <option value="Garrafa 250 ml">
+                    <option value="Garrafa 300 ml">
+                    <option value="Garrafa 330 ml">
+                    <option value="Long neck 330 ml">
+                    <option value="Garrafa 500 ml">
+                    <option value="Garrafa 600 ml">
+                    <option value="Garrafa 700 ml">
+                    <option value="Garrafa 750 ml">
+                    <option value="Garrafa 1 L">
+                    <option value="Garrafa PET 1,5 L">
+                    <option value="Garrafa PET 2 L">
                 </datalist>
             </label>
 

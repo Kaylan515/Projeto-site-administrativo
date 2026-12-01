@@ -164,7 +164,7 @@ body {
 .produto-card img {
     width: 70px;
     height: 70px;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: var(--radius-sm);
     margin-bottom: 0.75rem;
     background: rgba(255, 255, 255, 0.05);
@@ -624,11 +624,18 @@ body {
 .cash-change { background: #30291f; border: 1px solid #66513a; color: #f0ae54; }
 .cash-change strong { font-size: 24px; }
 .cash-dialog .input-field-group input { width: 100%; }
+.cash-dialog .input-field-group select { width: 100%; min-height: 42px; margin-top: 4px; padding: 9px 12px; border: 1px solid #3a3b40; border-radius: 8px; background: #222327; color: #f5f5f4; }
+#saved-cards-dialog > p { color: #adaeb6; font-size: 13px; line-height: 1.6; }
+.saved-card-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; margin: 8px 0; border: 1px solid #3a3b40; border-radius: 9px; background: #222327; }
+.saved-card-row span { min-width: 0; color: #d5d5db; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.saved-card-row button { flex: 0 0 auto; }
+.saved-card-consent { display: flex; align-items: flex-start; gap: 9px; color: #d5d5db; font-size: 13px; line-height: 1.5; }
+.saved-card-consent input { margin-top: 3px; }
 .cash-exact { display: flex; align-items: center; gap: 10px; margin: 16px 0; font-size: 13px; color: #d5d5db; cursor: pointer; }
 .cash-error { color: #f6a6ad; font-size: 13px; line-height: 1.6; }
 .cash-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 @media (prefers-reduced-motion: no-preference) { .cash-dialog[open] { animation: cashArrival .25s ease-out; } @keyframes cashArrival { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } } }
-@media (max-width: 480px) { .cash-dialog { padding: 20px; } .cash-actions > button { flex: 1; } }
+@media (max-width: 480px) { .cash-dialog { padding: 20px; } .cash-actions > button { flex: 1; } .saved-card-row { align-items: stretch; flex-direction: column; } }
 
 .split-payments { padding: 16px; margin: 12px 0; border: 1px solid var(--border-color); border-radius: 12px; background: #191a1d; }
 .split-payments > p { color: var(--text-muted); font-size: 12px; margin-bottom: 12px; line-height: 1.6; }

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Ilustração de garrafa de destilado">
+  <rect width="320" height="320" rx="28" fill="#eff1ed"/><ellipse cx="160" cy="278" rx="70" ry="12" fill="#d2d8d0"/>
+  <path d="M145 53h30v37l14 15v145q0 18-18 18h-22q-18 0-18-18V105l14-15z" fill="#b7c7a0" stroke="#68735b" stroke-width="5"/><path d="M145 53h30v29h-30z" fill="#626b51"/>
+  <path d="M122 148h76v65h-76z" fill="#f5f0dc"/><path d="M139 165h42v30h-42z" fill="none" stroke="#89936f" stroke-width="3"/><text x="160" y="184" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#596348">GIN</text>
+</svg>

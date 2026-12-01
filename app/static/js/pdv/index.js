@@ -4,12 +4,14 @@ let clienteAtual = {
     id: 0,
     associado: false
 };
+let cartoesSalvosCliente = [];
 
 // Obtém a percentagem de desconto configurada no body
 const descontoAssociadoPercent = parseFloat(document.body.dataset.descontoAssociado || 0);
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Inicializar Dropdown Customizado de Clientes
+    initCartoesSalvos();
     initCustomDropdown();
 
     // 2. Inicializar Filtro de Busca de Produtos
@@ -68,6 +70,12 @@ function initCustomDropdown() {
         hiddenInput.value = valorId;
         clienteAtual.id = parseInt(valorId);
         clienteAtual.associado = isAssociado;
+        document.querySelectorAll('[data-card-type]').forEach(fieldset => {
+            fieldset.querySelectorAll('input').forEach(input => { input.value = ''; });
+            const savedCardSelect = fieldset.querySelector('.saved-card-select');
+            if (savedCardSelect) savedCardSelect.value = '';
+        });
+        carregarCartoesSalvos(clienteAtual.id);
 
         const badge = document.getElementById('badge-desconto');
         if (badge) {
@@ -77,6 +85,129 @@ function initCustomDropdown() {
         renderizarCarrinho();
         dropdown.classList.remove('ativo');
     });
+}
+
+function initCartoesSalvos() {
+    const dialog = document.getElementById('saved-cards-dialog');
+    const abrir = document.getElementById('manage-saved-cards');
+    const fechar = document.getElementById('saved-cards-close');
+    const form = document.getElementById('saved-card-form');
+    if (!dialog || !abrir || !form) return;
+
+    abrir.addEventListener('click', () => {
+        if (!clienteAtual.id) return;
+        dialog.showModal();
+        carregarCartoesSalvos(clienteAtual.id);
+    });
+    fechar?.addEventListener('click', () => dialog.close());
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!clienteAtual.id) return;
+        const dados = Object.fromEntries(new FormData(form));
+        dados.consentimento = form.elements.consentimento.checked;
+        const status = document.getElementById('saved-cards-status');
+        try {
+            const response = await fetch(`/pdv/cartoes-salvos/${clienteAtual.id}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados),
+            });
+            if (!response.ok) {
+                const detalhe = await response.json().catch(() => ({}));
+                throw new Error(detalhe.detail || 'Não foi possível salvar o cartão.');
+            }
+            form.reset();
+            status.textContent = 'Referência do cartão salva para este cliente.';
+            await carregarCartoesSalvos(clienteAtual.id);
+        } catch (error) {
+            status.textContent = error.message || 'Não foi possível salvar o cartão.';
+        }
+    });
+
+    document.querySelectorAll('.saved-card-select').forEach(select => {
+        select.addEventListener('change', () => {
+            const card = cartoesSalvosCliente.find(item => String(item.id) === select.value);
+            if (!card) return;
+            const tipo = select.dataset.cardType;
+            const fieldset = select.closest('fieldset');
+            fieldset.querySelector(`[name="final_${tipo}"]`).value = card.ultimos_quatro;
+            fieldset.querySelector(`[name="bandeira_${tipo}"]`).value = card.bandeira;
+            fieldset.querySelector(`[name="titular_${tipo}"]`).value = card.titular;
+            fieldset.querySelector(`[name="validade_${tipo}"]`).value = card.validade;
+        });
+    });
+}
+
+async function carregarCartoesSalvos(clienteId) {
+    const abrir = document.getElementById('manage-saved-cards');
+    const status = document.getElementById('saved-cards-status');
+    const lista = document.getElementById('saved-cards-list');
+    cartoesSalvosCliente = [];
+    abrir.disabled = !clienteId;
+    if (!clienteId) {
+        status.textContent = 'Selecione um cliente para gerenciar cartões salvos.';
+        desenharOpcoesCartaoSalvo();
+        renderizarCartoesSalvos();
+        return;
+    }
+
+    status.textContent = 'Carregando referências salvas…';
+    try {
+        const response = await fetch(`/pdv/cartoes-salvos/${clienteId}`);
+        if (!response.ok) throw new Error('Não foi possível carregar os cartões salvos.');
+        cartoesSalvosCliente = await response.json();
+        status.textContent = cartoesSalvosCliente.length
+            ? 'Selecione um cartão salvo nos detalhes do pagamento ou cadastre outro abaixo.'
+            : 'Este cliente ainda não tem cartões salvos.';
+        desenharOpcoesCartaoSalvo();
+        renderizarCartoesSalvos();
+    } catch {
+        status.textContent = 'Não foi possível carregar os cartões salvos.';
+    }
+}
+
+function desenharOpcoesCartaoSalvo() {
+    document.querySelectorAll('.saved-card-select').forEach(select => {
+        const tipo = select.dataset.cardType;
+        const opcoes = cartoesSalvosCliente.filter(card => card.tipo === tipo).map(card =>
+            new Option(`${card.bandeira} •••• ${card.ultimos_quatro} · ${card.validade}`, String(card.id))
+        );
+        select.replaceChildren(new Option('Preencher manualmente', ''), ...opcoes);
+    });
+}
+
+function renderizarCartoesSalvos() {
+    const lista = document.getElementById('saved-cards-list');
+    if (!lista) return;
+    if (!cartoesSalvosCliente.length) {
+        lista.replaceChildren();
+        return;
+    }
+    lista.replaceChildren(...cartoesSalvosCliente.map(card => {
+        const linha = document.createElement('div');
+        linha.className = 'saved-card-row';
+        const descricao = document.createElement('span');
+        descricao.textContent = `${card.tipo === 'debito' ? 'Débito' : 'Crédito'} · ${card.bandeira} ·•••• ${card.ultimos_quatro} · ${card.titular} · ${card.validade}`;
+        const remover = document.createElement('button');
+        remover.type = 'button';
+        remover.className = 'btn-secondary';
+        remover.textContent = 'Remover';
+        remover.addEventListener('click', () => excluirCartaoSalvo(card.id));
+        linha.append(descricao, remover);
+        return linha;
+    }));
+}
+
+async function excluirCartaoSalvo(cartaoId) {
+    const status = document.getElementById('saved-cards-status');
+    try {
+        const response = await fetch(`/pdv/cartoes-salvos/${clienteAtual.id}/${cartaoId}`, { method: 'DELETE' });
+        if (!response.ok) throw new Error('Não foi possível remover o cartão.');
+        status.textContent = 'Cartão removido.';
+        await carregarCartoesSalvos(clienteAtual.id);
+    } catch {
+        status.textContent = 'Não foi possível remover o cartão.';
+    }
 }
 
 // ── 2. SELECIONAR FORMA DE PAGAMENTO (BOTÕES) ────────────────

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="Imagem de produto não cadastrada">
+  <rect width="480" height="360" rx="20" fill="#2c1927"/>
+  <circle cx="240" cy="170" r="92" fill="#3b2433" stroke="#8a5a65" stroke-width="3"/>
+  <path d="M214 91h52v33l18 24v99q0 18-18 18h-52q-18 0-18-18v-99l18-24z" fill="#e4b280" opacity=".9"/>
+  <path d="M214 91h52v23h-52z" fill="#f2c69b"/>
+  <path d="M198 158h84v52h-84z" fill="#6d3d4d"/>
+  <text x="240" y="190" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#fbefe1">ADEGA</text>
+  <text x="240" y="319" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#cab3b7">Imagem não cadastrada</text>
+</svg>

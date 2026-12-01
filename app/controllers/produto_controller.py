@@ -5,6 +5,8 @@
 import math
 import os
 import shutil
+from pathlib import Path
+from uuid import uuid4
 
 from fastapi import (
     APIRouter,
@@ -465,8 +467,8 @@ async def _salvar_imagem(
     if ext not in extensoes_permitidas:
         return None
 
-    # Nome do arquivo
-    nome_arquivo = imagem.filename
+    # Use um nome gerado pelo servidor para evitar traversal e colisões.
+    nome_arquivo = f"{uuid4().hex}{ext}"
 
     # Caminho completo
     caminho_completo = os.path.join(
@@ -501,10 +503,11 @@ def _remover_imagem(
     if not imagem_path:
         return
 
-    caminho = os.path.join(
-        "app/static",
-        imagem_path
-    )
-
-    if os.path.exists(caminho):
-        os.remove(caminho)
+    raiz_uploads = Path(UPLOAD_DIR).resolve()
+    caminho = (Path("app/static") / imagem_path).resolve()
+    try:
+        caminho.relative_to(raiz_uploads)
+    except ValueError:
+        return
+    if caminho.is_file():
+        caminho.unlink()

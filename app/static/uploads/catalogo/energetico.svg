@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Ilustração de lata de energético">
+  <rect width="320" height="320" rx="28" fill="#f2f2e6"/><ellipse cx="160" cy="275" rx="68" ry="12" fill="#d7d8bf"/>
+  <path d="M114 75q46-18 92 0l-7 177q-39 15-78 0z" fill="#a6b735" stroke="#65751f" stroke-width="5"/><ellipse cx="160" cy="77" rx="46" ry="10" fill="#c5c6c4"/><ellipse cx="160" cy="251" rx="42" ry="9" fill="#aaafb0"/>
+  <path d="m165 116-34 54h26l-8 45 42-62h-27z" fill="#fff5c4"/><text x="160" y="231" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#fff">ENERGIA</text>
+</svg>

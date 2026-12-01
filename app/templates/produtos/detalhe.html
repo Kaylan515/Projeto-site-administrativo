@@ -3,11 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>{{ produto.nome }} — Adega Vale Âmbar</title>
+    <title>{{ produto.nome }} | Adega Vale Âmbar</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- Ligação ao CSS específico da pasta produtos -->
-    <link rel="stylesheet" href="/static/css/produtos/detalhe.css">
+    <link rel="stylesheet" href="/static/css/produtos/detalhe.css?v=20261201-images-responsive">
     <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css">
     <link rel="stylesheet" href="/static/css/typography.css">
@@ -36,7 +36,7 @@
                 <p class="categoria">Categoria: <span>{{ produto.categoria.nome if produto.categoria else "—" }}</span></p>
 
                 {% if produto.variacao %}
-                <p class="variacao">Tamanho ou variação: <strong>{{ produto.variacao }}</strong></p>
+                <p class="variacao">Embalagem e volume: <strong>{{ produto.variacao }}</strong></p>
                 {% endif %}
 
                 <div class="table-box">

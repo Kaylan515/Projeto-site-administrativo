@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrar — Adega Vale Âmbar</title>
+    <title>Entrar | Adega Vale Âmbar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/auth/login.css?v=20261109-2">
@@ -52,6 +52,9 @@
                 {% if request.query_params.get('mensagem') == 'cadastro_restrito' %}
                 <div class="alert alert-info">Os usuários são cadastrados pelo administrador.</div>
                 {% endif %}
+                {% if request.query_params.get('mensagem') == 'senha_redefinida' %}
+                <div class="alert alert-success" role="status">Senha atualizada. Entre com sua nova senha.</div>
+                {% endif %}
 
                 <form action="/auth/login" method="post" class="auth-form">
                     <div class="input-field-group">
@@ -70,10 +73,7 @@
                     <button type="submit" class="btn-primary">Acessar meu painel </button>
                 </form>
 
-                <details class="password-help">
-                    <summary>Esqueci minha senha</summary>
-                    <p>Peça ao administrador da Adega Vale Âmbar para redefinir o acesso. Informe apenas o e-mail da sua conta.</p>
-                </details>
+                <p class="password-help"><a href="/auth/esqueci-senha">Esqueci minha senha</a></p>
 
                 <div class="auth-redirect">
                     <p><a href="/">Voltar à página inicial</a></p>

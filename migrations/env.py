@@ -9,11 +9,11 @@ from dotenv import load_dotenv
 import os
 
 # Importamos nossa Base — ela conhece todos os Models registrados
-from app.database import Base
+from app.database import Base, DATABASE_URL
 
 # Importante: importar os models para que o Alembic os enxergue
 # Sem este import, o Alembic não saberá que a tabela existe
-from app.models import usuario  # noqa: F401
+from app.models import armario, cartao_salvo, categoria, cliente, movimentacao, password_reset, pendencia, produto, usuario, venda  # noqa: F401
 
 load_dotenv()
 
@@ -24,7 +24,8 @@ config = context.config
 
 # Injeta a DATABASE_URL do .env no Alembic dinamicamente
 # Isso evita duplicar a URL em dois lugares (alembic.ini e .env)
-config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL"))
+database_url = os.getenv("DATABASE_URL") or DATABASE_URL
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

@@ -3,11 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Produtos — Adega Vale Âmbar</title>
+    <title>Produtos | Adega Vale Âmbar</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Ligações aos ficheiros CSS e JS específicos -->
-    <link rel="stylesheet" href="/static/css/produtos/index.css">
+    <link rel="stylesheet" href="/static/css/produtos/index.css?v=20261201-images-responsive">
     <script src="/static/js/produtos/index.js" defer></script>
     <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css?v=20261123-menus">
@@ -75,7 +75,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Variação</th>
+                        <th>Embalagem / volume</th>
                         <th>Imagem</th>
                         <th>Nome</th>
                         <th>Categoria</th>
@@ -89,7 +89,7 @@
                 <tbody>
                     {% for p in produtos %}
                     <tr>
-                        <td><span class="badge {{ 'badge-yes' if p.variacao else 'badge-no' }}">{{ 'Sim' if p.variacao else 'Não' }}</span></td>
+                        <td>{{ p.variacao or "—" }}</td>
                         <td>
                             <img src="{{ p.imagem_url }}" alt="{{ p.nome }}" class="produto-thumb">
                         </td>

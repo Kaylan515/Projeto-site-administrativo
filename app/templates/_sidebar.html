@@ -1,6 +1,6 @@
 {# Shared navigation uses only the authenticated account supplied by the controller. #}
 {% set current_path = request.url.path %}
-{% set nav_items = [('/dashboard', '⊞', 'Painel', false), ('/produtos', '📦', 'Produtos', false), ('/categorias', '🏷', 'Categorias', true), ('/movimentacoes', '▤', 'Movimentações', true), ('/armarios', '🔒', 'Nichos', false), ('/clientes', '👥', 'Clientes', true), ('/pendencias', '▧', 'Pendências', true), ('/pdv', '🛒', 'Ponto de venda', false)] %}
+{% set nav_items = [('/dashboard', '⊞', 'Painel', false), ('/produtos', '📦', 'Produtos', false), ('/categorias', '🏷', 'Categorias', true), ('/movimentacoes', '▤', 'Movimentações', true), ('/clientes', '👥', 'Clientes', true), ('/pendencias', '▧', 'Pendências', true), ('/pdv', '🛒', 'Ponto de venda', false)] %}
 <aside class="sidebar" aria-label="Menu principal">
     <div class="sidebar-logo">
         <div class="logo-tag">Sistema</div>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel — Adega Vale Âmbar</title>
+    <title>Painel | Adega Vale Âmbar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&display=swap" rel="stylesheet">
@@ -43,12 +43,6 @@
                     <div class="card-value">{{ total_categorias }}</div>
                     <div class="card-label">Categorias</div>
                     <div class="card-link">Gerenciar</div>
-                </a>
-                <a href="/armarios?status=disponivel" class="card {% if armarios_disponiveis == 0 %}amber{% else %}green{% endif %}">
-                    <span class="card-icon material-symbols-rounded" aria-hidden="true">lock_open</span>
-                    <div class="card-value">{{ armarios_disponiveis }}</div>
-                    <div class="card-label">Nichos disponíveis</div>
-                    <div class="card-link">Ver mapa</div>
                 </a>
                 <a href="/clientes" class="card blue admin-only">
                     <span class="card-icon material-symbols-rounded" aria-hidden="true">groups</span>

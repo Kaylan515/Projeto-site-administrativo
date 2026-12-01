@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap');
 
 @media screen {
     html { background-color: #190f16; }
@@ -15,7 +15,7 @@
         --primary-color: #e4b280;
         --primary-hover: #f2c69b;
         --accent-glow: #d38c8a33;
-        --font-head: 'Instrument Serif', Georgia, serif;
+        --font-head: 'Cormorant Garamond', Georgia, serif;
         background-color: #190f16;
         background-image:
             radial-gradient(ellipse at 12% 0%, #79394d66, transparent 58%),
@@ -36,7 +36,7 @@
     body .auth-intro h2,
     body .auth-titles h1,
     body.admin-page h1 {
-        font-family: 'Instrument Serif', Georgia, serif;
+        font-family: 'Cormorant Garamond', Georgia, serif;
         font-weight: 400;
         letter-spacing: -.015em;
     }
@@ -50,14 +50,14 @@
         border-radius: 12px;
         background: radial-gradient(ellipse at 100% 0%, #9b506777, transparent 60%), #2c1927;
     }
-    body .welcome-hero h1 { font-size: clamp(3rem, 9vw, 7rem); line-height: .92; }
+    body .welcome-hero h1 { font-size: clamp(3rem, 9vw, 7rem); line-height: 1.02; letter-spacing: -.025em; }
     body .welcome-hero h1 span,
     body .auth-intro h2 span { color: #f0bd94; }
     body .welcome-hero .hero-desc { max-width: 39ch; }
     body .access-feature { border-radius: 10px; }
     body .btn-primary,
     body .btn-primary:hover { color: #26141c; }
-    body .cupom .titulo { color: #e4b280; font-family: 'Instrument Serif', Georgia, serif; }
+    body .cupom .titulo { color: #e4b280; font-family: 'Cormorant Garamond', Georgia, serif; }
 }
 @media screen and (max-width: 760px) {
     html body,

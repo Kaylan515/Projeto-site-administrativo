@@ -63,7 +63,7 @@ class Produto(Base):
         """
         if self.imagem_path:
             return f"/static/{self.imagem_path}"
-        return "/static/img/produto-placeholder.png"
+        return "/static/img/produto-placeholder.svg"
     
     @property
     def estoque_baixo(self) -> bool:

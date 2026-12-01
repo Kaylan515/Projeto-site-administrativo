@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Ilustração de garrafa de espumante">
+  <rect width="320" height="320" rx="28" fill="#f8f2df"/><ellipse cx="160" cy="278" rx="70" ry="12" fill="#e4d8b8"/>
+  <path d="M143 48h34v51q0 16 17 34v119q0 19-19 19h-30q-19 0-19-19V133q17-18 17-34z" fill="#687440" stroke="#41492a" stroke-width="5"/><path d="M143 48h34v34h-34z" fill="#d5bd70"/>
+  <path d="M126 157h68v61h-68z" fill="#f3dfa6"/><circle cx="150" cy="177" r="5" fill="#fff"/><circle cx="169" cy="170" r="4" fill="#fff"/><circle cx="164" cy="189" r="6" fill="#fff"/><text x="160" y="211" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#41492a">BRUT</text>
+</svg>

@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PDV — Adega Vale Âmbar</title>
+    <title>PDV | Adega Vale Âmbar</title>
     
     <!-- Ligações aos ficheiros CSS e JS específicos -->
-    <link rel="stylesheet" href="/static/css/pdv/index.css">
-    <script src="/static/js/pdv/index.js?v=20261130-cartoes-teste" defer></script>
+    <link rel="stylesheet" href="/static/css/pdv/index.css?v=20261201-images-responsive">
+    <script src="/static/js/pdv/index.js?v=20261201-cartoes-salvos-sem-gateway" defer></script>
     <script src="/static/js/ui.js?v=vale-ambar" defer></script>
     <link rel="stylesheet" href="/static/css/admin.css">
     <link rel="stylesheet" href="/static/css/typography.css">
@@ -41,6 +41,7 @@
     <div class="alerta">
         {% if erro == 'vazio' %}Carrinho vazio. Adicione produtos antes de finalizar.
         {% elif erro == 'estoque' %}Estoque insuficiente para: {{ request.query_params.get('produto') }}
+        {% elif erro == 'cliente' %}Selecione um cliente ativo ou finalize sem identificação.
         {% elif erro == 'pix_pendente' %}Confirme o recebimento do PIX no banco antes de finalizar a venda.
         {% elif erro == 'pagamento' %}Os valores dos pagamentos devem ser válidos e somar exatamente o total da venda. Confira os preços e tente novamente.
         {% elif erro == 'final_cartao' %}Informe somente os quatro últimos dígitos do cartão.
@@ -99,10 +100,11 @@
                             Sem identificação (sem desconto)
                         </div>
                         {% for c in clientes %}
-                        <div class="dropdown-option" data-value="{{ c.id }}" data-associado="{{ 'true' if c.is_associado else 'false' }}">
+                        <div class="dropdown-option" data-value="{{ c.id }}" data-associado="{{ 'true' if c.is_associado and compras_por_cliente.get(c.id, 0) > 5 else 'false' }}">
                             {{ c.nome }}
                             {% if c.matricula %}({{ c.matricula }}){% endif %}
-                            {% if c.is_associado %} — CLUBE{% endif %}
+                            {% if c.is_associado and compras_por_cliente.get(c.id, 0) > 5 %} — CLUBE · 10% de desconto
+                            {% elif c.is_associado %} — CLUBE ({{ compras_por_cliente.get(c.id, 0) }}/6 compras){% endif %}
                         </div>
                         {% endfor %}
                     </div>
@@ -110,6 +112,8 @@
                 <div class="desconto-badge" id="badge-desconto" style="display:none">
                     ✓ {{ desconto_associado|int }}% de desconto aplicado
                 </div>
+                <button type="button" class="btn-secondary" id="manage-saved-cards" disabled>Cartões salvos do cliente</button>
+                <small>Cadastre apenas uma referência do cartão; o sistema não guarda o número completo nem o código de segurança.</small>
             </div>
 
             <!-- Seleção de Forma de Pagamento -->
@@ -142,8 +146,13 @@
                 <label for="payment-debito">Débito (R$)<input id="payment-debito" class="payment-amount" data-method="Cartão de Débito" inputmode="decimal" type="text" placeholder="0,00" autocomplete="off"></label>
                 <label for="payment-credito">Crédito (R$)<input id="payment-credito" class="payment-amount" data-method="Cartão de Crédito" inputmode="decimal" type="text" placeholder="0,00" autocomplete="off"></label>
                 {% for tipo, forma in [("debito", "Cartão de Débito"), ("credito", "Cartão de Crédito")] %}
-                <fieldset class="card-details" data-card-method="{{ forma }}" hidden disabled>
+                <fieldset class="card-details" data-card-method="{{ forma }}" data-card-type="{{ tipo }}" hidden disabled>
                     <legend>{{ forma }} (dados opcionais)</legend>
+                    <label>Preencher com cartão salvo
+                        <select class="saved-card-select" data-card-type="{{ tipo }}">
+                            <option value="">Preencher manualmente</option>
+                        </select>
+                    </label>
                     <label>Últimos quatro dígitos
                         <input name="final_{{ tipo }}" form="form-venda" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" title="Informe quatro dígitos">
                     </label>
@@ -230,6 +239,43 @@
         <form method="dialog" class="cash-actions">
             <button class="btn-secondary" value="manual">Registrar pagamento na maquininha</button>
             <button class="btn-secondary" value="cancelar">Fechar</button>
+        </form>
+    </dialog>
+    <dialog class="cash-dialog" id="saved-cards-dialog" aria-labelledby="saved-cards-title">
+        <div class="cash-heading">
+            <span class="pdv-page-kicker">CADASTRO LOCAL</span>
+            <button type="button" class="cash-close" id="saved-cards-close" aria-label="Fechar">×</button>
+        </div>
+        <h2 id="saved-cards-title">Cartões salvos do cliente</h2>
+        <p>Sem gateway: este cadastro não cobra nem autoriza pagamentos. Salve somente bandeira, titular, validade e últimos quatro dígitos. Nunca informe o número completo ou CVV.</p>
+        <p id="saved-cards-status" role="status"></p>
+        <div id="saved-cards-list"></div>
+        <form id="saved-card-form" class="auth-form">
+            <label class="input-field-group">Tipo
+                <select name="tipo" required>
+                    <option value="debito">Débito</option>
+                    <option value="credito">Crédito</option>
+                </select>
+            </label>
+            <label class="input-field-group">Bandeira
+                <input name="bandeira" type="text" maxlength="30" required placeholder="Ex.: Visa">
+            </label>
+            <label class="input-field-group">Nome do titular
+                <input name="titular" type="text" maxlength="100" required autocomplete="off">
+            </label>
+            <label class="input-field-group">Últimos quatro dígitos
+                <input name="ultimos_quatro" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off">
+            </label>
+            <label class="input-field-group">Validade (MM/AA)
+                <input name="validade" type="text" pattern="(0[1-9]|1[0-2])\x2F[0-9]{2}" maxlength="5" placeholder="MM/AA" required autocomplete="off">
+            </label>
+            <label class="saved-card-consent"><input name="consentimento" type="checkbox" value="true" required> <span>O cliente autorizou salvar esses dados básicos.</span></label>
+            <div class="cash-actions">
+                <button class="btn-primary" type="submit">Salvar cartão</button>
+            </div>
+        </form>
+        <form method="dialog" class="cash-actions">
+            <button class="btn-secondary" value="fechar">Fechar</button>
         </form>
     </dialog>
     <dialog class="cash-dialog" id="cash-dialog" aria-labelledby="cash-title" aria-describedby="cash-description">

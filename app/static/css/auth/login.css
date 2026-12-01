@@ -310,6 +310,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary-color);
 .auth-page .btn-primary:hover { background: #f6be74; }
 .auth-page .auth-redirect { padding-top: 20px; border-top: 1px solid #303136; }
 .auth-page .alert { text-align: left; font-weight: 500; line-height: 1.6; }
+.password-help { margin-top: 1rem; text-align: right; font-size: 0.9rem; }
+.password-help a { color: var(--primary-color); font-weight: 600; text-decoration: none; }
+.password-help a:hover { text-decoration: underline; }
 @media (max-width: 480px) {
     .auth-page .nav-brand > span:last-child { flex-basis: 100%; }
     .auth-page .nav-brand .divider { display: none; }

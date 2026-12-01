@@ -48,6 +48,14 @@ ACCESS_TOKEN_EXPIRE_MINUTES=60
 PIX_KEY=sua_chave_pix
 PIX_RECEIVER_NAME=NOME DO RECEBEDOR
 PIX_RECEIVER_CITY=SUA CIDADE
+APP_BASE_URL=http://127.0.0.1:8000
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASSWORD=
+SMTP_FROM=
+SMTP_STARTTLS=true
+SMTP_USE_SSL=false
 ```
 
 Para gerar um segredo:
@@ -65,6 +73,9 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 | `PIX_KEY` | Chave do recebedor incluída no QR Code PIX. |
 | `PIX_RECEIVER_NAME` | Nome incluído no código; padrão `AAPM SENAI`. |
 | `PIX_RECEIVER_CITY` | Cidade incluída no código; padrão `SAO PAULO`. |
+| `APP_BASE_URL` | Endereço público da aplicação usado nos links de recuperação; padrão local. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Configuração opcional do servidor de email. `SMTP_HOST` e `SMTP_FROM` são necessários para enviar redefinições. |
+| `SMTP_STARTTLS`, `SMTP_USE_SSL` | Segurança SMTP; use STARTTLS na porta 587 ou SSL na porta 465. |
 
 O `.env` está no `.gitignore`. Após alterar as variáveis, reinicie o servidor para carregar a configuração atualizada.
 
@@ -141,6 +152,12 @@ O botão **X** cancela o PIX e retira seu valor do pagamento. Confira sempre o d
 ### Registro dos pagamentos
 
 As formas de pagamento e seus valores são salvos por venda e aparecem no histórico, extrato e comprovante. Vendas anteriores à inclusão desse registro exibem **Não informado**.
+
+### Cartões salvos sem gateway
+
+No PDV, é possível salvar para cada cliente uma referência local do cartão: tipo, bandeira, titular, validade e somente os últimos quatro dígitos. O cliente precisa autorizar o cadastro. Essa referência pode preencher os dados do cartão na venda e pode ser removida pelo operador.
+
+O sistema não armazena número completo nem código de segurança (CVV), e não autoriza ou cobra pagamentos. A cobrança continua sendo feita manualmente na maquininha. A tabela `cartoes_salvos` é criada pela migração Alembic; aplique-a com `python -m alembic upgrade head`.
 
 ## Testes
 
@@ -314,10 +331,7 @@ Para restaurar um backup, pare o servidor, preserve uma cópia do banco atual e 
 
 O ponto de entrada documentado é `app.main:app`. Execute o servidor a partir da raiz do projeto, pois os caminhos de templates, arquivos estáticos, uploads e banco SQLite são relativos ao diretório de trabalho.
 
-A documentação HTTP gerada pelo FastAPI está disponível em:
-
-- [Swagger UI](http://127.0.0.1:8000/docs)
-- [ReDoc](http://127.0.0.1:8000/redoc)
+Os endpoints de documentação HTTP do FastAPI (`/docs`, `/redoc` e `/openapi.json`) estão desativados.
 
 Algumas rotas recebem formulários e retornam páginas HTML ou redirecionamentos; a documentação HTTP não substitui o fluxo das telas.
 

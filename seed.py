@@ -24,23 +24,17 @@ USUARIOS = [
     },
 ]
 
-CATEGORIAS = ["Vestuário", "Papelaria", "Acessórios", "Alimentos"]
+CATEGORIAS = ["Águas e isotônicos", "Refrigerantes", "Sucos e chás", "Energéticos", "Cervejas", "Vinhos", "Espumantes", "Destilados", "Licores e aperitivos"]
 PRODUTOS = [
-    ("Camiseta SENAI", 35.0, 18, "M", "Vestuário"),
-    ("Camiseta AAPM", 30.0, 12, "G", "Vestuário"),
-    ("Moletom SENAI", 89.9, 8, "GG", "Vestuário"),
-    ("Boné Institucional", 29.9, 15, None, "Acessórios"),
-    ("Caderno Universitário", 18.5, 25, None, "Papelaria"),
-    ("Caneta Azul", 3.5, 60, None, "Papelaria"),
-    ("Lápis HB", 2.0, 48, None, "Papelaria"),
-    ("Borracha Branca", 2.5, 35, None, "Papelaria"),
-    ("Régua 30 cm", 4.0, 22, None, "Papelaria"),
-    ("Garrafa Squeeze", 24.9, 14, None, "Acessórios"),
-    ("Chaveiro SENAI", 12.0, 30, None, "Acessórios"),
-    ("Pasta Escolar", 14.9, 17, None, "Papelaria"),
-    ("Café 200 ml", 4.5, 40, None, "Alimentos"),
-    ("Água Mineral", 3.0, 55, None, "Alimentos"),
-    ("Barra de Cereal", 5.5, 20, None, "Alimentos"),
+    ("Água mineral sem gás", 0.0, 0, "Garrafa 500 ml", "Águas e isotônicos", "uploads/catalogo/agua.svg"),
+    ("Refrigerante de cola", 0.0, 0, "Lata 350 ml", "Refrigerantes", "uploads/catalogo/refrigerante.svg"),
+    ("Suco de uva integral", 0.0, 0, "Garrafa 1 L", "Sucos e chás", "uploads/catalogo/suco.svg"),
+    ("Energético tradicional", 0.0, 0, "Lata 250 ml", "Energéticos", "uploads/catalogo/energetico.svg"),
+    ("Cerveja lager", 0.0, 0, "Lata 350 ml", "Cervejas", "uploads/catalogo/cerveja.svg"),
+    ("Vinho tinto seco", 0.0, 0, "Garrafa 750 ml", "Vinhos", "uploads/catalogo/vinho.svg"),
+    ("Espumante brut", 0.0, 0, "Garrafa 750 ml", "Espumantes", "uploads/catalogo/espumante.svg"),
+    ("Destilado", 0.0, 0, "Garrafa 750 ml", "Destilados", "uploads/catalogo/destilado.svg"),
+    ("Licor", 0.0, 0, "Garrafa 700 ml", "Licores e aperitivos", "uploads/catalogo/licor.svg"),
 ]
 ARMARIOS = [(f"A{numero:02d}", "Bloco A - Térreo") for numero in range(1, 13)] + [(f"B{numero:02d}", "Bloco B - 1º andar") for numero in range(1, 13)]
 
@@ -58,13 +52,13 @@ def seed():
                 db.flush()
             categorias[nome] = categoria
 
-        for nome, preco, estoque, variacao, categoria_nome in PRODUTOS:
+        for nome, preco, estoque, variacao, categoria_nome, imagem_path in PRODUTOS:
             if db.query(Produto).filter(Produto.nome == nome).first():
                 continue
             db.add(Produto(
                 nome=nome, preco=preco, estoque_atual=estoque, variacao=variacao,
                 categoria_id=categorias[categoria_nome].id,
-                imagem_path="uploads/camisa-senai.jpg" if "SENAI" in nome else None,
+                imagem_path=imagem_path,
             ))
 
         for numero, localizacao in ARMARIOS:

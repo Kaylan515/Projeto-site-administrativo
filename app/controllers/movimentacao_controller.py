@@ -175,6 +175,23 @@ def registrar_movimentacao(
             status_code=400
         )
 
+    if not math.isfinite(preco_unitario) or preco_unitario < 0 or (
+        tipo == TipoMovimentacao.ENTRADA and preco_unitario <= 0
+    ):
+        return templates.TemplateResponse(
+            request,
+            "movimentacoes/form.html",
+            {
+                "request":    request,
+                "usuario":    usuario,
+                "produtos":   produtos,
+                "produto_id": produto_id,
+                "tipos":      TipoMovimentacao,
+                "erro":       "Na entrada, informe um preço de venda maior que zero; na saída, o preço não pode ser negativo.",
+            },
+            status_code=400
+        )
+
     # Busca o produto com lock para evitar race condition:
     # se dois usuários registrarem saída ao mesmo tempo,
     # with_for_update() garante que um espera o outro terminar.
@@ -209,6 +226,7 @@ def registrar_movimentacao(
     # ----------------------------------------------------------
     if tipo == TipoMovimentacao.ENTRADA:
         produto.estoque_atual += quantidade
+        produto.preco = preco_unitario
     else:
         produto.estoque_atual -= quantidade
 

@@ -1,7 +1,7 @@
 /**
  * ==========================================================================
  * PRODUTO FORM SCRIPT — AAPM SENAI
- * Controla a exibição dinâmica do campo de variação.
+ * Marca a variação como preenchida quando embalagem/volume é informado.
  * ==========================================================================
  */
 
@@ -13,26 +13,16 @@
     });
 
     function setupVariacaoToggle() {
-        const seletorVariacao = document.getElementById('possui-variacao');
-        const detalheVariacaoWrap = document.getElementById('detalhe-variacao-wrap');
+        const possuiVariacao = document.getElementById('possui-variacao');
         const inputVariacao = document.getElementById('input-variacao');
 
-        if (!seletorVariacao || !detalheVariacaoWrap) return;
+        if (!possuiVariacao || !inputVariacao) return;
 
-        const atualizarCampoVariacao = () => {
-            if (seletorVariacao.value === 'sim') {
-                detalheVariacaoWrap.style.display = 'flex';
-            } else {
-                detalheVariacaoWrap.style.display = 'none';
-                if (inputVariacao) {
-                    inputVariacao.value = ''; // Limpa o valor se alternar para 'não'
-                }
-            }
+        const sincronizarVariacao = () => {
+            possuiVariacao.value = inputVariacao.value.trim() ? 'sim' : 'nao';
         };
 
-        seletorVariacao.addEventListener('change', atualizarCampoVariacao);
-        
-        // Executa ao carregar para respeitar o estado inicial
-        atualizarCampoVariacao();
+        inputVariacao.addEventListener('input', sincronizarVariacao);
+        sincronizarVariacao();
     }
 })();

@@ -5,19 +5,188 @@
 # e a lógica que conecta o Model ao template (View).
 # ============================================================
 
+import hashlib
+import logging
+import os
+import re
+import secrets
+import smtplib
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends, Request, Form, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.usuario import Usuario
+from app.models.password_reset import PasswordResetToken
 from app.auth import hash_senha, verificar_senha, criar_token
+from app.services.email import email_configurado, enviar_email_redefinicao
 
 # APIRouter agrupa as rotas deste módulo com o prefixo /auth
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
 templates = Jinja2Templates(directory="app/templates")
+logger = logging.getLogger("uvicorn.error")
+
+
+def _agora_utc_sem_fuso() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _pagina_redefinicao_invalida(request: Request, erro: str, status_code: int = 400):
+    return templates.TemplateResponse(
+        request,
+        "auth/reset_password.html",
+        {"request": request, "token_valido": False, "erro": erro},
+        status_code=status_code,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.get("/esqueci-senha")
+def pagina_esqueci_senha(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "auth/forgot_password.html",
+        {"request": request, "email_configurado": email_configurado()},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.post("/esqueci-senha")
+def solicitar_redefinicao_senha(
+    request: Request,
+    email: str = Form(..., max_length=254),
+    db: Session = Depends(get_db),
+):
+    endereco = email.strip().lower()
+    formato_email = re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", endereco)
+
+    if formato_email and email_configurado():
+        usuario = db.query(Usuario).filter(
+            func.lower(Usuario.email) == endereco,
+            Usuario.ativo == True,
+        ).first()
+        if usuario:
+            agora = _agora_utc_sem_fuso()
+            token = secrets.token_urlsafe(32)
+            token_hash = _hash_token(token)
+            db.query(PasswordResetToken).filter(
+                PasswordResetToken.usuario_id == usuario.id
+            ).delete(synchronize_session=False)
+            db.add(PasswordResetToken(
+                usuario_id=usuario.id,
+                token_hash=token_hash,
+                expires_at=agora + timedelta(minutes=30),
+            ))
+            db.commit()
+
+            base_url = os.getenv("APP_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+            link = f"{base_url}/auth/redefinir-senha?token={token}"
+            try:
+                enviar_email_redefinicao(usuario.email, link)
+            except (OSError, smtplib.SMTPException, RuntimeError, ValueError) as exc:
+                db.query(PasswordResetToken).filter(
+                    PasswordResetToken.token_hash == token_hash
+                ).delete(synchronize_session=False)
+                db.commit()
+                logger.error(
+                    "Não foi possível enviar o email de redefinição de senha.",
+                    exc_info=(type(exc), exc, exc.__traceback__),
+                )
+    elif not email_configurado():
+        logger.warning("Recuperação de senha solicitada, mas o SMTP não está configurado.")
+
+    return RedirectResponse(
+        url="/auth/esqueci-senha?mensagem=solicitacao",
+        status_code=303,
+    )
+
+
+@router.get("/redefinir-senha")
+def pagina_redefinir_senha(
+    request: Request,
+    token: str = "",
+    db: Session = Depends(get_db),
+):
+    agora = _agora_utc_sem_fuso()
+    registro = db.query(PasswordResetToken).filter(
+        PasswordResetToken.token_hash == _hash_token(token),
+        PasswordResetToken.used_at.is_(None),
+        PasswordResetToken.expires_at > agora,
+    ).first() if token else None
+    if not registro:
+        return _pagina_redefinicao_invalida(
+            request,
+            "Este link expirou ou já foi usado. Solicite um novo link de redefinição.",
+        )
+
+    return templates.TemplateResponse(
+        request,
+        "auth/reset_password.html",
+        {"request": request, "token_valido": True, "token": token},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.post("/redefinir-senha")
+def redefinir_senha(
+    request: Request,
+    token: str = Form(...),
+    senha: str = Form(..., min_length=8, max_length=72),
+    confirmar_senha: str = Form(..., min_length=8, max_length=72),
+    db: Session = Depends(get_db),
+):
+    if len(senha.encode("utf-8")) > 72 or len(confirmar_senha.encode("utf-8")) > 72:
+        return templates.TemplateResponse(
+            request,
+            "auth/reset_password.html",
+            {"request": request, "token_valido": True, "token": token, "erro": "A senha deve ter no máximo 72 bytes."},
+            status_code=400,
+            headers={"Cache-Control": "no-store"},
+        )
+    if senha != confirmar_senha:
+        return templates.TemplateResponse(
+            request,
+            "auth/reset_password.html",
+            {"request": request, "token_valido": True, "token": token, "erro": "As senhas não coincidem."},
+            status_code=400,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    agora = _agora_utc_sem_fuso()
+    registro = db.query(PasswordResetToken).filter(
+        PasswordResetToken.token_hash == _hash_token(token),
+        PasswordResetToken.used_at.is_(None),
+        PasswordResetToken.expires_at > agora,
+    ).first()
+    if not registro:
+        return _pagina_redefinicao_invalida(
+            request,
+            "Este link expirou ou já foi usado. Solicite um novo link de redefinição.",
+        )
+
+    usuario = db.query(Usuario).filter_by(id=registro.usuario_id, ativo=True).first()
+    if not usuario:
+        return _pagina_redefinicao_invalida(
+            request,
+            "Este link não está mais disponível. Solicite um novo link de redefinição.",
+        )
+
+    usuario.senha_hash = hash_senha(senha)
+    db.query(PasswordResetToken).filter(
+        PasswordResetToken.usuario_id == usuario.id,
+        PasswordResetToken.used_at.is_(None),
+    ).update({PasswordResetToken.used_at: agora}, synchronize_session=False)
+    db.commit()
+    return RedirectResponse(url="/auth/login?mensagem=senha_redefinida", status_code=303)
 
 
 # ============================================================
